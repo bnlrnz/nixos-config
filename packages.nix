@@ -178,12 +178,15 @@ in
   programs.nix-ld.enable = true;
   programs.nix-ld.libraries = with pkgs; [
     libcxx
+    libxcb
+    libxkbcommon
     libpcap
     openssl
     stdenv.cc.cc
     zlib
     fuse3
     curl
+    wayland
   ];
 
   # ausweisapp
@@ -365,7 +368,6 @@ in
     usrsctp
     unzip
     vim
-    vscode
     vulkan-tools
     wayland
     wayland-pipewire-idle-inhibit
