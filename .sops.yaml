@@ -1,30 +1,63 @@
 keys:
+  - &admin age1uq4hnzvfg2j8p980su0jzrc93f0h6qj3zp7g3mjvyjx6dtgrs35qxe0g87
   - &vps age1w5lhtjqnq2d45kgu64xfjgxszzpdnunc9h9q9ylnm5fgtfjpcgrsxzpq0q
-  - &pi  age1xc03fkd60zstmu49uw7l4dhnhjeqtkedgtxfkp2ul53nhxfzp4fssyrv7n
+  - &pi age1xc03fkd60zstmu49uw7l4dhnhjeqtkedgtxfkp2ul53nhxfzp4fssyrv7n
   - &nix age1utzqrp7ldlqxlfwr6fmpsh6vndmtg4hejcc9j9qplnvst3atfuxsdl6dnp
   - &tp-belo age18d0j5yx36v80ecu0d7cxth88tpsqly0xjdmmk62ymvjael75paaq3ztewa
   - &nix-test age1gwehdkddk7x5lkwf0a9ywx8rplrn836rr3yc5cn6yhq5jsde49fsmpt2g4
 
 creation_rules:
-  - path_regex: secrets.yaml$
+  # Legacy layout (kept until the per-host files are merged).
+  - path_regex: ^secrets/secrets\.yaml$
     key_groups:
       - age:
         - *vps
         - *pi
-  - path_regex: secrets/nix/.*\.yaml$
+        - *admin
+  - path_regex: ^secrets/nix/.*\.yaml$
     key_groups:
       - age:
         - *nix
-  - path_regex: secrets/nix-vps/.*\.yaml$
+        - *admin
+  - path_regex: ^secrets/nix-vps/.*\.yaml$
     key_groups:
       - age:
         - *vps
-  - path_regex: secrets/tp-belo/.*\.yaml$
+        - *admin
+  - path_regex: ^secrets/tp-belo/.*\.yaml$
     key_groups:
       - age:
         - *tp-belo
-  - path_regex: secrets/nix-test/.*\.yaml$
+        - *admin
+  - path_regex: ^secrets/nix-test/.*\.yaml$
     key_groups:
       - age:
         - *nix-test
+        - *admin
 
+  # Per-host layout (target layout).
+  - path_regex: ^secrets/nix\.yaml$
+    key_groups:
+      - age:
+        - *nix
+        - *admin
+  - path_regex: ^secrets/tp-belo\.yaml$
+    key_groups:
+      - age:
+        - *tp-belo
+        - *admin
+  - path_regex: ^secrets/nix-vps\.yaml$
+    key_groups:
+      - age:
+        - *vps
+        - *admin
+  - path_regex: ^secrets/nix-pi\.yaml$
+    key_groups:
+      - age:
+        - *pi
+        - *admin
+  - path_regex: ^secrets/nix-test\.yaml$
+    key_groups:
+      - age:
+        - *nix-test
+        - *admin

@@ -1,0 +1,112 @@
+# nixos-config
+
+Flake-based NixOS configurations for my machines.
+
+## Hosts
+
+| Host | System | User | Notes |
+| --- | --- | --- | --- |
+| `nix` | `x86_64-linux` | `ben` | Desktop, AMD GPU/AI packages, TEMIS access |
+| `tp-belo` | `x86_64-linux` | `belo` | ThinkPad, desktop + TEMIS access |
+| `nix-vps` | `x86_64-linux` | `ben` | Mail, n8n, OpenCloud, Immich, WireGuard |
+| `nix-pi` | `aarch64-linux` | `ben` | Raspberry Pi 4, Home Assistant, AdGuard, offloads builds to `nix` |
+| `nix-test` | `x86_64-linux` | `belo` | Kept for compatibility/testing |
+
+## Layout
+
+```text
+flake.nix                  inputs and nixosConfigurations
+hosts/<host>/default.nix   host-specific settings
+hosts/<host>/hardware-configuration.nix
+modules/                   shared NixOS modules
+modules/services/          service modules (mail, n8n, WireGuard, ...)
+modules/packages/          package lists
+secrets/                   sops-encrypted YAML
+.sops.yaml                 sops recipients and creation rules
+Makefile                   build/switch/test/fmt helpers
+legacy/                    old copy scripts, kept for reference only
+```
+
+## Rebuild
+
+Clone the repo on the target machine, then:
+
+```bash
+git pull
+make build     # build without activating
+make switch    # sudo nixos-rebuild switch --flake .#$(hostname)
+```
+
+Or directly:
+
+```bash
+sudo nixos-rebuild switch --flake .#$(hostname)
+```
+
+`/etc/nixos` is no longer the source of truth. The old copy scripts in `legacy/` are retired.
+
+Rollback:
+
+```bash
+sudo nixos-rebuild switch --rollback
+```
+
+## Secrets
+
+Secrets are encrypted with [sops-nix](https://github.com/Mic92/sops-nix). Each host
+decrypts with its SSH host key (`/etc/ssh/ssh_host_ed25519_key`); the matching age
+recipient is in `.sops.yaml`.
+
+A dedicated admin age key exists at `~/.config/sops/age/keys.txt` **outside this
+repository**. Back it up. Its public key is:
+
+```text
+age1uq4hnzvfg2j8p980su0jzrc93f0h6qj3zp7g3mjvyjx6dtgrs35qxe0g87
+```
+
+### One-time recipient update
+
+Existing secret files were created before the admin key was added. On each host,
+run once as root:
+
+```bash
+sudo ./scripts/update-secret-keys.sh
+```
+
+This decrypts with the host key and re-encrypts with the recipients from
+`.sops.yaml`, adding the admin key. Afterwards the admin key can decrypt and edit
+every file.
+
+### Editing
+
+```bash
+SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops secrets/<file>.yaml
+```
+
+The target layout is one file per host (`secrets/nix.yaml`, `secrets/tp-belo.yaml`,
+...). Until the one-time recipient update has been run everywhere, some hosts still
+use the older per-service files under `secrets/<host>/`.
+
+### Leaked key
+
+An Open WebUI secret (`.webui_secret_key`, 32 bytes) was committed to the old
+public dotfiles history. It has been removed from this repo's history, but it must
+still be treated as compromised and rotated wherever Open WebUI uses it.
+
+## Pi external builder
+
+`nix-pi` keeps `nix.distributedBuilds` and `nix.buildMachines` pointing at
+`10.10.10.208` (the `nix` desktop) because of the Pi's limited memory. The desktop
+runs the `builder` user and has `aarch64-linux` binfmt emulation enabled. Do not
+remove those settings.
+
+## Flake inputs
+
+- `nixpkgs` — `nixos-26.05`
+- `nixpkgs-unstable` — exposed as `pkgs.unstable`
+- `sops-nix`
+- `nixos-mailserver`
+- `nixos-hardware` (Pi 4)
+- `staple-scheduler` (private app source, fetched over SSH)
+
+Update with `nix flake update` and rebuild.
