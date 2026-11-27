@@ -140,12 +140,19 @@ use the older per-service files under `secrets/<host>/`.
 runs the `builder` user and has `aarch64-linux` binfmt emulation enabled. Do not
 remove those settings.
 
-This is automatic and is the default behavior once distributed builds are enabled.
-There is no separate "remote build" Makefile target: any build that is not already
-in the local store (including the build started by `make switch`) is scheduled to
-the listed builder by the local Nix daemon. The Pi can still build locally, just
-much more slowly, if the builder is unreachable. To force remote-only builds, set
+This is automatic once distributed builds are enabled: any build that is not
+already in the local store (including the build started by `make switch`) is
+scheduled to the listed builder by the local Nix daemon. There is no separate
+"remote build" Makefile target. The Pi can still build locally, just much more
+slowly, if the builder is unreachable. To force remote-only builds, set
 `nix.settings.max-jobs = 0`; this repo does not do that by default.
+
+NixOS 26.05 generates `/etc/nix/machines` from `nix.buildMachines` but does not set
+`builders` automatically, so the Pi config also sets:
+
+```nix
+nix.settings.builders = "@/etc/nix/machines";
+```
 
 The Pi has only 1.8 GiB RAM, so the config now enables a 4 GiB `/swapfile` and
 `nix.settings.max-jobs = 1`. On a Pi that does not have swap yet, create temporary
