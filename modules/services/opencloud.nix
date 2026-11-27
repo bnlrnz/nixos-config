@@ -88,15 +88,36 @@ in
     mode = "0600";
   };
 
-  systemd.services.opencloud.preStart = lib.mkAfter ''
-    umask 077
-    secret="$(tr -d '\r\n' < ${
-      lib.escapeShellArg config.sops.secrets."opencloud/service_account_secret".path
-    })"
-    printf 'OC_SERVICE_ACCOUNT_ID=%s\nOC_SERVICE_ACCOUNT_SECRET=%s\n' \
-      ${lib.escapeShellArg "6e4a83fd-7bba-4630-8993-13e3aff18f53"} \
-      "$secret" > /run/opencloud-service-account.env
-  '';
+  # Runs as root, because the sops secret is root-only. OpenCloud itself runs
+  # as the `opencloud` user and reads the generated env file.
+  systemd.services.opencloud-service-account-env = {
+    description = "Create OpenCloud service-account environment file";
+    after = [ "sops-nix.service" ];
+    wants = [ "sops-nix.service" ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = pkgs.writeShellScript "opencloud-service-account-env" ''
+        umask 077
+        secret="$(tr -d '\r\n' < ${
+          lib.escapeShellArg config.sops.secrets."opencloud/service_account_secret".path
+        })"
+        printf 'OC_SERVICE_ACCOUNT_ID=%s\nOC_SERVICE_ACCOUNT_SECRET=%s\n' \
+          ${lib.escapeShellArg "6e4a83fd-7bba-4630-8993-13e3aff18f53"} \
+          "$secret" > /run/opencloud-service-account.env
+      '';
+    };
+  };
+
+  systemd.services.opencloud-init-config = {
+    after = [ "opencloud-service-account-env.service" ];
+    wants = [ "opencloud-service-account-env.service" ];
+  };
+
+  systemd.services.opencloud = {
+    after = [ "opencloud-service-account-env.service" ];
+    wants = [ "opencloud-service-account-env.service" ];
+  };
 
   environment.etc."opencloud/csp.yaml".text = ''
     directives:
