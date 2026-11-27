@@ -159,6 +159,9 @@
   };
 
   nix.distributedBuilds = true;
+  # NixOS 26.05 generates /etc/nix/machines but no longer sets `builders`
+  # automatically, so point Nix at the machine file explicitly.
+  nix.settings.builders = "@/etc/nix/machines";
   nix.buildMachines = [
     {
       hostName = "10.10.10.208";
