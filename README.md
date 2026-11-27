@@ -118,6 +118,14 @@ paths yet; switch `sops.defaultSopsFile` to the new files after verifying them.
 SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops secrets/<file>.yaml
 ```
 
+If `sops-install-secrets` reports `0 successful groups`, the host's current SSH
+host key is not a recipient of that file. Update the host key in `.sops.yaml`,
+then rekey from a machine that can decrypt (the admin key or the old host key):
+
+```bash
+SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops updatekeys --yes secrets/<file>.yaml
+```
+
 The target layout is one file per host (`secrets/nix.yaml`, `secrets/tp-belo.yaml`,
 ...). Until the one-time recipient update has been run everywhere, some hosts still
 use the older per-service files under `secrets/<host>/`.
@@ -135,6 +143,33 @@ in the local store (including the build started by `make switch`) is scheduled t
 the listed builder by the local Nix daemon. The Pi can still build locally, just
 much more slowly, if the builder is unreachable. To force remote-only builds, set
 `nix.settings.max-jobs = 0`; this repo does not do that by default.
+
+The Pi has only 1.8 GiB RAM, so the config now enables a 4 GiB `/swapfile` and
+`nix.settings.max-jobs = 1`. On a Pi that does not have swap yet, create temporary
+swap once before the first rebuild:
+
+```bash
+sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+```
+
+Then run `make switch`; the generated configuration makes the swap file persistent.
+
+If the Pi's currently running Nix daemon predates the builder settings, enable the
+builder temporarily for the first rebuild:
+
+```bash
+sudo cp /etc/nix/nix.conf /etc/nix/nix.conf.bak
+sudo sh -c 'printf "\nbuilders = @/etc/nix/machines\ndistributed-builds = true\n" >> /etc/nix/nix.conf'
+sudo systemctl restart nix-daemon
+sudo nixos-rebuild switch --flake .#nix-pi --max-jobs 1
+```
+
+The new generation regenerates `/etc/nix/nix.conf` with the builder settings from
+the flake, so the manual edit is only needed once. `make switch NIXOS_REBUILD_OPTS="--max-jobs 1"`
+also works.
 
 ## Flake inputs
 
