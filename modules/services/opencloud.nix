@@ -85,7 +85,6 @@ in
   };
 
   sops.secrets."opencloud/service_account_secret" = {
-    sopsFile = ../../secrets/nix-vps/opencloud.yaml;
     mode = "0600";
   };
 

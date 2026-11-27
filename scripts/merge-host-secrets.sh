@@ -17,5 +17,4 @@ if ! command -v sops >/dev/null 2>&1; then
   exit 1
 fi
 
-exec nix shell nixpkgs#python3 nixpkgs#python3Packages.pyyaml \
-  -c python3 scripts/merge-host-secrets.py
+exec nix shell .#merge-secrets -c python3 scripts/merge-host-secrets.py

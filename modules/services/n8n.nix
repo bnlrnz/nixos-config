@@ -34,9 +34,7 @@ in
   ##################
   # n8n
   ##################
-  sops.secrets."n8n_task_runner/n8n_task_runner_token" = {
-    sopsFile = ../../secrets/nix-vps/n8n_task_runner_token.yaml;
-  };
+  sops.secrets."n8n_task_runner/n8n_task_runner_token" = { };
 
   services.n8n = {
     enable = true;

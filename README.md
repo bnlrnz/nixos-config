@@ -68,10 +68,10 @@ sudo nixos-rebuild switch --rollback
 - [ ] On each machine, run the one-time sops recipient update as root:
       `sudo ./scripts/update-secret-keys.sh`.
 - [ ] Back up `~/.config/sops/age/keys.txt` offline. Never commit it.
-- [ ] After every host has run the script, merge the legacy secret files:
+- [ ] Run the merge from the machine with the admin key:
       `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt ./scripts/merge-host-secrets.sh`.
-- [ ] Verify the new `secrets/<host>.yaml` files, then point each host's
-      `sops.defaultSopsFile` at its file and rebuild.
+      It skips hosts that are not rekeyed yet; rerun later for those.
+- [ ] Verify the new `secrets/<host>.yaml` files and rebuild.
 - [ ] On each machine: `make build`, then `make switch`.
 - [ ] If a host cannot fetch the private `staple-scheduler` input as root, run
       `nix flake archive` as your user first, then rebuild.
@@ -102,15 +102,18 @@ This decrypts with the host key and re-encrypts with the recipients from
 `.sops.yaml`, adding the admin key. Afterwards the admin key can decrypt and edit
 every file.
 
-Once every host has run that script, merge the legacy files into one file per host:
+Once the relevant hosts have run that script, merge the legacy files into one file
+per host. Run it on the machine that holds the admin key (normally `nix`):
 
 ```bash
 SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt ./scripts/merge-host-secrets.sh
 ```
 
-The merge script writes `secrets/{nix,tp-belo,nix-vps,nix-pi,nix-test}.yaml` and
-refuses to overwrite existing files. It does not touch the host configuration
-paths yet; switch `sops.defaultSopsFile` to the new files after verifying them.
+The merge script writes `secrets/{nix,tp-belo,nix-vps,nix-pi,nix-test}.yaml`,
+skips hosts whose legacy files cannot be decrypted yet, and refuses to overwrite
+existing files. Rerun it after the remaining hosts have been rekeyed. `nix`,
+`nix-vps`, and `nix-pi` already use their per-host files; `tp-belo` and `nix-test`
+still use the legacy layout until they are merged.
 
 ### Editing
 
