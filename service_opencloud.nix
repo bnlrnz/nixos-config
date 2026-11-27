@@ -17,7 +17,7 @@ in
   services.opencloud = {
     enable = true;
     url = "https://${domain}";
-    package = pkgs.unstable.opencloud;
+    # package = pkgs.unstable.opencloud;
     # Configure OpenCloud to use Collabora
     settings = {
       # These settings depend on the specific OpenCloud version structure
@@ -132,7 +132,7 @@ in
 
   # 2. Collabora Online (CODE) Service
   services.collabora-online = {
-    enable = true;
+    enable = false;
     port = 9980;
 
     settings = {
