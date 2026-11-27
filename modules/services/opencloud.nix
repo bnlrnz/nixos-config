@@ -91,9 +91,12 @@ in
 
   systemd.services.opencloud.preStart = lib.mkAfter ''
     umask 077
-    printf 'OC_SERVICE_ACCOUNT_ID=%s\nOC_SERVICE_ACCOUNT_SECRET=*** "$(cat ${
-      config.sops.secrets."opencloud/service_account_secret".path
-    })" > /run/opencloud-service-account.env
+    secret="$(tr -d '\r\n' < ${
+      lib.escapeShellArg config.sops.secrets."opencloud/service_account_secret".path
+    })"
+    printf 'OC_SERVICE_ACCOUNT_ID=%s\nOC_SERVICE_ACCOUNT_SECRET=%s\n' \
+      ${lib.escapeShellArg "6e4a83fd-7bba-4630-8993-13e3aff18f53"} \
+      "$secret" > /run/opencloud-service-account.env
   '';
 
   environment.etc."opencloud/csp.yaml".text = ''
