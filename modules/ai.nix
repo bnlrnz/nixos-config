@@ -29,14 +29,10 @@
     GGML_HIP_GRAPHS = "ON";
   };
 
-  allowUnfreePackages = [
-    "lmstudio"
-    "open-webui"
-  ];
+  allowUnfreePackages = [ "lmstudio" ];
 
   # Packages
   environment.systemPackages = [
-    # pkgs.open-webui
     pkgs.lmstudio
     pkgs.llama-cpp-rocm
     # CLI check tool to verify card detection
