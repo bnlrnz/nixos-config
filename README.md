@@ -45,11 +45,29 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 
 `/etc/nixos` is no longer the source of truth. The old copy scripts in `legacy/` are retired.
 
+`make` is installed on every host by `modules/common.nix` (and explicitly on
+`nix-test`), so the Makefile works everywhere.
+
 Rollback:
 
 ```bash
 sudo nixos-rebuild switch --rollback
 ```
+
+## Onboarding / remaining actions
+
+- [ ] On this machine: `cd ~/nixos-config && make switch`.
+- [ ] Clone the repo on every other machine.
+- [ ] On each machine, run the one-time sops recipient update as root:
+      `sudo ./scripts/update-secret-keys.sh`.
+- [ ] Back up `~/.config/sops/age/keys.txt` offline. Never commit it.
+- [ ] After every host has run the script, merge the legacy secret files:
+      `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt ./scripts/merge-host-secrets.sh`.
+- [ ] Verify the new `secrets/<host>.yaml` files, then point each host's
+      `sops.defaultSopsFile` at its file and rebuild.
+- [ ] On each machine: `make build`, then `make switch`.
+- [ ] If a host cannot fetch the private `staple-scheduler` input as root, run
+      `nix flake archive` as your user first, then rebuild.
 
 ## Secrets
 
@@ -97,18 +115,19 @@ The target layout is one file per host (`secrets/nix.yaml`, `secrets/tp-belo.yam
 ...). Until the one-time recipient update has been run everywhere, some hosts still
 use the older per-service files under `secrets/<host>/`.
 
-### Leaked key
-
-An Open WebUI secret (`.webui_secret_key`, 32 bytes) was committed to the old
-public dotfiles history. It has been removed from this repo's history, but it must
-still be treated as compromised and rotated wherever Open WebUI uses it.
-
 ## Pi external builder
 
 `nix-pi` keeps `nix.distributedBuilds` and `nix.buildMachines` pointing at
 `10.10.10.208` (the `nix` desktop) because of the Pi's limited memory. The desktop
 runs the `builder` user and has `aarch64-linux` binfmt emulation enabled. Do not
 remove those settings.
+
+This is automatic and is the default behavior once distributed builds are enabled.
+There is no separate "remote build" Makefile target: any build that is not already
+in the local store (including the build started by `make switch`) is scheduled to
+the listed builder by the local Nix daemon. The Pi can still build locally, just
+much more slowly, if the builder is unreachable. To force remote-only builds, set
+`nix.settings.max-jobs = 0`; this repo does not do that by default.
 
 ## Flake inputs
 

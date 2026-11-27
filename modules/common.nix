@@ -1,5 +1,13 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 {
+  # Makefile helpers and the one-time sops recipient update need these on every
+  # machine.
+  environment.systemPackages = [
+    pkgs.gnumake
+    pkgs.sops
+    pkgs.ssh-to-age
+  ];
+
   time.timeZone = lib.mkDefault "Europe/Berlin";
 
   i18n.defaultLocale = lib.mkDefault "en_GB.UTF-8";
