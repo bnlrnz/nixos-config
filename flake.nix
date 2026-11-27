@@ -1,0 +1,69 @@
+{
+  description = "NixOS configurations for ben's machines";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
+    nixos-hardware.inputs.nixpkgs.follows = "nixpkgs";
+
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+    nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
+    nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
+
+    staple-scheduler.url = "git+ssh://git@github.com/bnlrnz/staple-scheduler.git";
+    staple-scheduler.flake = false;
+  };
+
+  outputs =
+    inputs@{
+      self,
+      nixpkgs,
+      nixpkgs-unstable,
+      sops-nix,
+      ...
+    }:
+    let
+      # Expose nixpkgs-unstable as pkgs.unstable on every host.
+      unstableOverlay = final: prev: {
+        unstable = import nixpkgs-unstable {
+          system = final.stdenv.hostPlatform.system;
+          config = prev.config;
+        };
+      };
+
+      mkHost =
+        host:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            sops-nix.nixosModules.sops
+            ({ ... }: {
+              nixpkgs.overlays = [ unstableOverlay ];
+              nix.settings.experimental-features = [
+                "nix-command"
+                "flakes"
+              ];
+            })
+            ./hosts/${host}/default.nix
+          ];
+        };
+    in
+    {
+      nixosConfigurations = {
+        nix = mkHost "nix";
+        tp-belo = mkHost "tp-belo";
+        nix-vps = mkHost "nix-vps";
+        nix-pi = mkHost "nix-pi";
+        nix-test = mkHost "nix-test";
+      };
+
+      formatter = {
+        x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+        aarch64-linux = nixpkgs.legacyPackages.aarch64-linux.nixfmt;
+      };
+    };
+}
