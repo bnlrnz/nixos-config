@@ -59,6 +59,7 @@
     ];
   };
 
-  # for wireguard VPN
-  networking.firewall.checkReversePath = false;
+  # for wireguard VPN (wg-quick sets rp_filter=0 on wg0 itself; loose is
+  # enough globally and keeps spoof protection on the LAN interface)
+  networking.firewall.checkReversePath = "loose";
 }

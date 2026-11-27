@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   domain = "cloud.b3lo.de";
@@ -31,10 +31,6 @@ in
         events = {
           tls_insecure = false;
         };
-        service_account = {
-          service_account_id = "6e4a83fd-7bba-4630-8993-13e3aff18f53";
-          service_account_secret = "&1=ZPYs6ku$5&b7A*8lvLf2u^Jea%T41";
-        };
       };
 
       collaboration = {
@@ -48,6 +44,10 @@ in
         };
       };
     };
+
+    # Service-account secret injected out-of-band at service start
+    # (module option overrides settings; keeps the secret out of the nix store).
+    environmentFile = "/run/opencloud-service-account.env";
 
     # Environment variables for sensitive or specific runtime config
     environment = {
@@ -86,6 +86,17 @@ in
       COLLABORATION_APP_PROOF_DISABLE = "true";
     };
   };
+
+  # sops module is provided by service_wireguard.nix on this host.
+  sops.secrets."opencloud/service_account_secret" = {
+    sopsFile = ./secrets/nix-vps/opencloud.yaml;
+    mode = "0600";
+  };
+
+  systemd.services.opencloud.preStart = lib.mkAfter ''
+    umask 077
+    printf 'OC_SERVICE_ACCOUNT_ID=%s\nOC_SERVICE_ACCOUNT_SECRET=*** "$(cat ${config.sops.secrets."opencloud/service_account_secret".path})" > /run/opencloud-service-account.env
+  '';
 
   environment.etc."opencloud/csp.yaml".text = ''
     directives:

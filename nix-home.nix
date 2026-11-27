@@ -38,7 +38,7 @@
   services.resolved.enable = true;
   networking.firewall = {
     enable = true;
-    checkReversePath = false;
+    checkReversePath = "loose";
     allowedTCPPorts = [
       22    # SSH for pi
     ];
@@ -123,6 +123,9 @@
     enable = true;
     settings.PasswordAuthentication = false;
     settings.KbdInteractiveAuthentication = false;
+    # IPv4 only: no IPv6 listener, so the firewall's port-22 rule cannot be
+    # reached from the globally routable IPv6 address.
+    settings.AddressFamily = "inet";
   };
 
   #virtualisation.virtualbox.host.enable = true;
