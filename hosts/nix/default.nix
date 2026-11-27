@@ -160,7 +160,7 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  sops.defaultSopsFile = ../../secrets/nix/webdav_bscw.yaml;
+  sops.defaultSopsFile = ../../secrets/nix.yaml;
 
   system.stateVersion = "23.11"; # Did you read the comment?
 

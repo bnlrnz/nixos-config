@@ -14,9 +14,7 @@ in
   ################
   # wireguard
   ################
-  sops.secrets."wireguard/vps_private" = {
-    sopsFile = ../../secrets/secrets.yaml;
-  };
+  sops.secrets."wireguard/vps_private" = { };
 
   networking.wg-quick.interfaces = {
     wg0 = {
@@ -89,9 +87,7 @@ in
     wstunnel
   ];
 
-  sops.secrets."wstunnel/prefix" = {
-    sopsFile = ../../secrets/secrets.yaml;
-  };
+  sops.secrets."wstunnel/prefix" = { };
 
   systemd.services.wstunnel-wireguard = {
     description = "wstunnel for WireGuard over WebSocket";

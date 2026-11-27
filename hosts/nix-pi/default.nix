@@ -188,7 +188,7 @@
   '';
 
   # wireguard
-  sops.defaultSopsFile = ../../secrets/secrets.yaml;
+  sops.defaultSopsFile = ../../secrets/nix-pi.yaml;
   sops.secrets."wireguard/pi_private" = { };
 
   networking.wg-quick.interfaces.wg0 = {

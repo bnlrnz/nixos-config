@@ -160,7 +160,7 @@
 
   users.defaultUserShell = pkgs.fish;
 
-  sops.defaultSopsFile = ../../secrets/secrets.yaml;
+  sops.defaultSopsFile = ../../secrets/nix-vps.yaml;
 
   allowUnfreePackages = [ "corefonts" ];
 
