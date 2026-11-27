@@ -2,3 +2,5 @@ result
 result-*
 *.qcow2
 .direnv/
+__pycache__/
+*.pyc
