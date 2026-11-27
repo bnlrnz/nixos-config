@@ -77,6 +77,16 @@ This decrypts with the host key and re-encrypts with the recipients from
 `.sops.yaml`, adding the admin key. Afterwards the admin key can decrypt and edit
 every file.
 
+Once every host has run that script, merge the legacy files into one file per host:
+
+```bash
+SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt ./scripts/merge-host-secrets.sh
+```
+
+The merge script writes `secrets/{nix,tp-belo,nix-vps,nix-pi,nix-test}.yaml` and
+refuses to overwrite existing files. It does not touch the host configuration
+paths yet; switch `sops.defaultSopsFile` to the new files after verifying them.
+
 ### Editing
 
 ```bash
