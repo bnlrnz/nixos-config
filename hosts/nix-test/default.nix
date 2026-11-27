@@ -305,6 +305,9 @@
   ];
 
   environment.systemPackages = with pkgs; [
+    gnumake
+    sops
+    ssh-to-age
     vscode
     linuxPackages_latest.virtualboxGuestAdditions
     alsa-utils
