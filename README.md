@@ -46,7 +46,14 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 `/etc/nixos` is no longer the source of truth. The old copy scripts in `legacy/` are retired.
 
 `make` is installed on every host by `modules/common.nix` (and explicitly on
-`nix-test`), so the Makefile works everywhere.
+`nix-test`), so the Makefile works everywhere. On a host that does not have `make`
+yet, activate once directly:
+
+```bash
+sudo nixos-rebuild switch --flake .#$(hostname)
+```
+
+After that, use `make switch`.
 
 Rollback:
 
