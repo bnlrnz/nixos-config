@@ -119,4 +119,13 @@ remove those settings.
 - `nixos-hardware` (Pi 4)
 - `staple-scheduler` (private app source, fetched over SSH)
 
+`staple-scheduler` is private. A host that builds it needs read access to the repo
+for the user *and* for the Nix daemon/root. If root cannot fetch it, pre-fetch it
+once as the user and then rebuild; the source lands in the shared Nix store:
+
+```bash
+nix flake archive
+sudo nixos-rebuild switch --flake .#$(hostname)
+```
+
 Update with `nix flake update` and rebuild.
