@@ -6,12 +6,8 @@ in
   imports = [ "${sops-nix}/modules/sops" ];
 
   networking.nameservers = [ "10.50.1.1" ];
-  networking.firewall.allowedTCPPorts = [
-    2049 # NFSv4
-  ];
-  networking.firewall.allowedUDPPorts = [
-    4431 # Fortinet VPN
-  ];
+  # NFS mounts and Fortinet VPN are client-side only: outbound connections
+  # plus conntrack replies suffice; no inbound ports need to be opened.
 
   # nfs mounts
   services.rpcbind.enable = true;
