@@ -83,6 +83,9 @@
     description = "ben";
     extraGroups = [ "networkmanager" "wheel" "audio" "wireshark" "tcpreplay" "gamemode" "pcap" "wireguard" "fuse" ];
     packages = with pkgs; [ ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEW9qZFCKGCpA2zdenkTixG5OFggPn3+tOeWFvn7vITQ ben@nix-pi"
+    ];
     shell = pkgs.fish;
   };
   users.defaultUserShell = pkgs.fish;
