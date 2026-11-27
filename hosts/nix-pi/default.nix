@@ -21,6 +21,17 @@
   # Enables the generation of /boot/extlinux/extlinux.conf
   boot.loader.generic-extlinux-compatible.enable = true;
 
+  # The Pi has 1.8 GiB RAM. A swap file prevents the Nix evaluator/build from
+  # being OOM-killed, and max-jobs=1 limits local build memory. Remote builds
+  # still use the builder's own parallelism.
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 4096;
+    }
+  ];
+  nix.settings.max-jobs = 1;
+
   networking = {
     hostName = "nix-pi"; # Define your hostname.
     extraHosts = ''
