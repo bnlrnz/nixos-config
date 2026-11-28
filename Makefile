@@ -1,9 +1,13 @@
 HOST ?= $(shell hostname)
 NIXOS_REBUILD_OPTS ?=
 
-.PHONY: switch build test check fmt update
+.PHONY: switch switch-upgrade build test check fmt update
 
 switch:
+	sudo nixos-rebuild switch --flake .#$(HOST) $(NIXOS_REBUILD_OPTS)
+
+switch-upgrade:
+	nix flake update
 	sudo nixos-rebuild switch --flake .#$(HOST) $(NIXOS_REBUILD_OPTS)
 
 build:
