@@ -13,8 +13,8 @@ in
   # 1. OpenCloud Service
   services.opencloud = {
     enable = true;
+    package = pkgs.opencloud;
     url = "https://${domain}";
-    # package = pkgs.unstable.opencloud;
     # Configure OpenCloud to use Collabora
     settings = {
       # These settings depend on the specific OpenCloud version structure

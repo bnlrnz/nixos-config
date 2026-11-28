@@ -332,7 +332,7 @@
     firefox
     fish
     fzf
-    gio-sharp
+
     git
     dconf-editor
     gsettings-desktop-schemas
