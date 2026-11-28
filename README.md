@@ -22,7 +22,8 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 ```
 
 `nixos-rebuild --upgrade` is channel-based and has no effect with `--flake` in
-NixOS 26.05, so `make switch-upgrade` runs `nix flake update` instead.
+NixOS 26.05, so `make switch-upgrade` runs `nix flake update` instead. It updates
+`flake.lock`; commit the result if you want to keep the new pins.
 
 Other targets:
 
