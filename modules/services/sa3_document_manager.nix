@@ -11,7 +11,8 @@ let
       pathlib2
       requests
       tkinter
-      fastmcp
+      # fastmcp is broken with mcp 2.x in nixpkgs 26.11; the Flask service
+      # does not import it. Add it back once fastmcp supports mcp 2.x.
     ]
   );
 

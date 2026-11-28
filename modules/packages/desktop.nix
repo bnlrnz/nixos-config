@@ -198,7 +198,6 @@ in
   programs.ausweisapp.openFirewall = true;
 
   # for suggestion if package is not installed
-  programs.command-not-found.enable = true;
 
   # firefox
   programs.firefox = {
@@ -273,7 +272,7 @@ in
     gdb
     ghex
     gimp
-    gio-sharp
+
     git
     glib.dev
     glibc
@@ -283,7 +282,6 @@ in
     gparted
     grim
     gsettings-desktop-schemas
-    gtk2
     gtk3
     gtk4
     guvcview # webcam settings

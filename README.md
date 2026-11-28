@@ -22,7 +22,7 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 ```
 
 `nixos-rebuild --upgrade` is channel-based and has no effect with `--flake` in
-NixOS 26.05, so `make switch-upgrade` runs `nix flake update` instead. It updates
+NixOS 26.11, so `make switch-upgrade` runs `nix flake update` instead. It updates
 `flake.lock`; commit the result if you want to keep the new pins.
 
 Other targets:
@@ -65,7 +65,9 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 | `nix-pi` | `aarch64-linux` | `ben` | Raspberry Pi 4, Home Assistant, AdGuard; builds are offloaded to `nix` |
 | `nix-test` | `x86_64-linux` | `belo` | Kept for compatibility/testing |
 
-The Pi's remote-builder settings live in `hosts/nix-pi/default.nix`.
+The Pi's remote-builder settings live in `hosts/nix-pi/default.nix`. It currently
+uses the mainline 6.18 kernel because the 26.11 `linux-rpi` vendor kernel does not
+build (missing `tools_128bit_types` patch in nixpkgs 26.11).
 
 ## Layout
 
@@ -173,7 +175,7 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops updatekeys --yes secrets/<fil
 
 ## Flake inputs
 
-- `nixpkgs` — `nixos-26.05`
+- `nixpkgs` — `nixos-26.11`
 - `nixpkgs-unstable` — exposed as `pkgs.unstable`
 - `sops-nix`
 - `nixos-mailserver`

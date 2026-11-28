@@ -21,6 +21,11 @@
   # Enables the generation of /boot/extlinux/extlinux.conf
   boot.loader.generic-extlinux-compatible.enable = true;
 
+  # The 26.11 linux-rpi vendor kernel currently fails to build because
+  # nixpkgs 26.11 lacks the tools_128bit_types patch. Use the cached mainline
+  # 6.18 kernel until the Raspberry Pi vendor kernel is fixed.
+  boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
+
   # The Pi has 1.8 GiB RAM. A swap file prevents the Nix evaluator/build from
   # being OOM-killed, and max-jobs=1 limits local build memory. Remote builds
   # still use the builder's own parallelism.

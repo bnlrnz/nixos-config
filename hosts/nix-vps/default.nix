@@ -135,6 +135,12 @@
   # Pick only one of the below networking options.
   networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
 
+  # NixOS mailserver 26.11 requires a DNSSEC-capable recursive resolver.
+  networking.nameservers = [
+    "1.1.1.1"
+    "9.9.9.9"
+  ];
+
   # Set your time zone.
   time.timeZone = "Europe/Berlin";
 

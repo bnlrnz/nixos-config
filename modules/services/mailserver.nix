@@ -214,7 +214,7 @@ let
   '';
 in
 {
-  imports = [ inputs.nixos-mailserver.nixosModule ];
+  imports = [ inputs.nixos-mailserver.nixosModules.default ];
 
   services.caddy.virtualHosts."mail.b3lo.de".extraConfig = ''
     root * ${snappymailDracula}
