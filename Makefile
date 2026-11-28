@@ -1,7 +1,7 @@
 HOST ?= $(shell hostname)
 NIXOS_REBUILD_OPTS ?=
 
-.PHONY: switch switch-upgrade build test check fmt update
+.PHONY: switch switch-upgrade build test check fmt update clean gc
 
 switch:
 	sudo nixos-rebuild switch --flake .#$(HOST) $(NIXOS_REBUILD_OPTS)
@@ -24,3 +24,9 @@ fmt:
 
 update:
 	nix flake update
+
+clean:
+	rm -f result result-*
+
+gc:
+	sudo nix-collect-garbage -d
