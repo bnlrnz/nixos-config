@@ -104,8 +104,11 @@ in
 
   systemd.services.${appName} = {
     preStart = ''
-      rm -rf templates
+      rm -rf templates static
       cp -r ${appPkg}/templates templates
+      if [ -d ${appPkg}/static ]; then
+        cp -r ${appPkg}/static static
+      fi
       ${backupDatabase}
     '';
     description = "Gin web app";
