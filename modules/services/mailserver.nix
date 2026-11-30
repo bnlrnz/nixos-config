@@ -238,7 +238,7 @@ in
     fqdn = "mail.b3lo.de";
     domains = [ "b3lo.de" ];
 
-    enableManageSieve = true;
+    listeners.manageSieve.enable = true;
 
     fullTextSearch = {
       enable = true;
@@ -308,10 +308,10 @@ in
   services.phpfpm.pools.snappymail = {
     user = "caddy";
     group = "caddy";
-    phpOptions = ''
-      upload_max_filesize = 100M
-      post_max_size = 50M
-    '';
+    phpOptions = {
+      "upload_max_filesize" = "100M";
+      "post_max_size" = "50M";
+    };
     settings = {
       "pm" = "dynamic";
       "pm.max_children" = "5";
