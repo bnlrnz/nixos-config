@@ -19,6 +19,18 @@ let
   # Short prefix of the package store hash, used to keep backup names unique.
   buildId = builtins.substring 0 7 (builtins.baseNameOf (toString appPkg));
 
+  # The app runs as an unprivileged user, but the state directory may contain
+  # files created by root (for example from the pre-NixOS deployment). Fix
+  # ownership before the service's preStart touches the directory.
+  prepareState = pkgs.writeShellScript "${appName}-prepare-state" ''
+    set -eu
+    export PATH="${lib.makeBinPath [ pkgs.coreutils ]}"
+
+    mkdir -p ${stateDir}
+    chown -R ${appName}:${appName} ${stateDir}
+    chmod -R u+rwX ${stateDir}
+  '';
+
   # Back up the SQLite database before a new build starts.
   # The marker file prevents a backup on plain restarts (reboots, crash
   # recovery): only a change of the built package triggers one.
@@ -67,6 +79,16 @@ in
     group = appName;
   };
   users.groups.${appName} = { };
+
+  systemd.services."${appName}-prepare" = {
+    description = "Make the ${appName} state directory writable";
+    before = [ "${appName}.service" ];
+    requiredBy = [ "${appName}.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = prepareState;
+    };
+  };
 
   systemd.services.${appName} = {
     preStart = ''
