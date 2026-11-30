@@ -14,7 +14,7 @@
     nixos-mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
     nixos-mailserver.inputs.nixpkgs.follows = "nixpkgs";
 
-    staple-scheduler.url = "git+ssh://git@github.com/bnlrnz/staple-scheduler.git";
+    staple-scheduler.url = "github:bnlrnz/staple-scheduler";
     staple-scheduler.inputs.nixpkgs.follows = "nixpkgs";
   };
 
