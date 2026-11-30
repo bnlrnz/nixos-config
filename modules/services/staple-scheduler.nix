@@ -27,8 +27,20 @@ let
     export PATH="${lib.makeBinPath [ pkgs.coreutils ]}"
 
     mkdir -p ${stateDir}
+
+    # Secrets are generated once and kept out of the Nix store. The admin
+    # password is the second line of ${stateDir}/env.
+    if [ ! -f ${stateDir}/env ]; then
+      umask 077
+      printf 'STAPLE_SCHEDULER_JWT_SECRET=%s\nSTAPLE_SCHEDULER_ADMIN_PASSWORD=%s\n' \
+        "$(head -c 32 /dev/urandom | base64 | tr -d '\n')" \
+        "$(head -c 18 /dev/urandom | base64 | tr -d '\n/+=')" \
+        > ${stateDir}/env
+    fi
+
     chown -R ${appName}:${appName} ${stateDir}
     chmod -R u+rwX ${stateDir}
+    chmod 600 ${stateDir}/env
   '';
 
   # Back up the SQLite database before a new build starts.
@@ -106,6 +118,7 @@ in
       Restart = "always";
       Type = "simple";
       Environment = "STAPLE_SCHEDULER_PORT=${appPort}";
+      EnvironmentFile = "${stateDir}/env";
       StateDirectory = appName;
       WorkingDirectory = stateDir;
     };
