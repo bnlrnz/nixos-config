@@ -170,11 +170,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796023811,
-        "narHash": "sha256-//02VcRs6m/jEzOJeY9mXXcx19Ihe5JK8V5y4IUHvX8=",
+        "lastModified": 1796034897,
+        "narHash": "sha256-0ibJw5eRuLDerAeo1PVpvbo5aDbGUWxwAHJlajzy0Tk=",
         "ref": "refs/heads/main",
-        "rev": "5a67819cbc797522f5e04a5391f0902c4b307cf0",
-        "revCount": 102,
+        "rev": "57ba9b853919ec72fa862b43a1da6a3e74c4e0e9",
+        "revCount": 105,
         "type": "git",
         "url": "ssh://git@github.com/bnlrnz/staple-scheduler.git"
       },
