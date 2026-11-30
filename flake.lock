@@ -170,17 +170,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796023811,
-        "narHash": "sha256-//02VcRs6m/jEzOJeY9mXXcx19Ihe5JK8V5y4IUHvX8=",
-        "ref": "refs/heads/main",
-        "rev": "5a67819cbc797522f5e04a5391f0902c4b307cf0",
-        "revCount": 102,
-        "type": "git",
-        "url": "ssh://git@github.com/bnlrnz/staple-scheduler.git"
+        "lastModified": 1796032531,
+        "narHash": "sha256-0ibJw5eRuLDerAeo1PVpvbo5aDbGUWxwAHJlajzy0Tk=",
+        "owner": "bnlrnz",
+        "repo": "staple-scheduler",
+        "rev": "d55e4be8df8910416ab32e57b38c16bf4d35b797",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/bnlrnz/staple-scheduler.git"
+        "owner": "bnlrnz",
+        "ref": "fix/admin-auth-and-scheduling",
+        "repo": "staple-scheduler",
+        "type": "github"
       }
     }
   },
