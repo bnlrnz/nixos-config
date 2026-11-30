@@ -170,11 +170,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796044379,
-        "narHash": "sha256-YDIFbAwYY/0Vz+e2S9bnkksYnR0RoV/6nFZPpYAtfYQ=",
+        "lastModified": 1796054557,
+        "narHash": "sha256-HLtuCy2d/OXx/J+EIpuhImkkqnbDzd+2uR5eOWVRSYA=",
         "owner": "bnlrnz",
         "repo": "staple-scheduler",
-        "rev": "524bd0df84dcee7ac43e473ddc005550a098fa53",
+        "rev": "f36b47bcde36cc16a62fe3ee0674d8aabe435e8c",
         "type": "github"
       },
       "original": {
