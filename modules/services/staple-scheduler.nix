@@ -14,17 +14,7 @@ let
   dbFile = "staple-scheduler.db";
   keepBackups = 10;
 
-  appPkg = pkgs.buildGoModule {
-    pname = appName;
-    version = "0.1.0";
-    src = inputs.staple-scheduler;
-    vendorHash = "sha256-q23ouUNW+bJP4Jab1ow6wDbzAOQHYjasiQId8pVkcFY=";
-    doCheck = false;
-    postInstall = ''
-      mkdir -p $out/templates
-      cp -r ${inputs.staple-scheduler}/templates/* $out/templates/
-    '';
-  };
+  appPkg = inputs.staple-scheduler.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # Short prefix of the package store hash, used to keep backup names unique.
   buildId = builtins.substring 0 7 (builtins.baseNameOf (toString appPkg));
