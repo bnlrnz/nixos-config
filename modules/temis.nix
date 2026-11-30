@@ -122,10 +122,15 @@
 
   services.davfs2.enable = true;
 
-  sops.secrets."webdav_bscw/webdav_bscw_secret" = {
-    path = "/etc/davfs2/secrets";
-    mode = "0600";
+  sops.secrets."webdav_bscw/webdav_bscw_secret" = {};
+  sops.templates."davfs2-secrets" = {
+  path = "/etc/davfs2/secrets";
+  mode = "0600";
+  content = ''
+    ${config.sops.placeholder."webdav_bscw/webdav_bscw_secret"}
+  '';
   };
+
 
   fileSystems."/mnt/BSCW" = {
     device = "https://bscw.bund.de/sec/bscw.cgi/home/";
