@@ -33,7 +33,6 @@
 
   # Packages
   environment.systemPackages = [
-    pkgs.lmstudio
     pkgs.llama-cpp-rocm
     # CLI check tool to verify card detection
     pkgs.rocmPackages.rocminfo
