@@ -354,21 +354,21 @@ in
     cfg="$cfgDir/application.ini"
     changed=0
 
-    install -d -o caddy -g caddy -m 0750 "$cfgDir" "$cacheDir"
+    ${pkgs.coreutils}/bin/install -d -o caddy -g caddy -m 0750 "$cfgDir" "$cacheDir"
 
     if [ ! -f "$cfg" ]; then
       printf '%s\n' '[webmail]' 'theme = "Dracula@custom"' > "$cfg"
       changed=1
-    elif grep -qE '^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$' "$cfg"; then
-      sed -i -E 's#^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$#theme = "Dracula@custom"#' "$cfg"
+    elif ${pkgs.gnugrep}/bin/grep -qE '^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$' "$cfg"; then
+      ${pkgs.gnused}/bin/sed -i -E 's#^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$#theme = "Dracula@custom"#' "$cfg"
       changed=1
     fi
-    chown caddy:caddy "$cfg"
-    chmod 0640 "$cfg"
+    ${pkgs.coreutils}/bin/chown caddy:caddy "$cfg"
+    ${pkgs.coreutils}/bin/chmod 0640 "$cfg"
 
     # Drop compiled templates so the updated theme CSS is picked up.
     if [ "$changed" = 1 ]; then
-      find "$cacheDir" -mindepth 1 -delete
+      ${pkgs.findutils}/bin/find "$cacheDir" -mindepth 1 -delete
     fi
   '';
 
