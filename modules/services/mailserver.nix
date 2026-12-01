@@ -210,6 +210,46 @@ let
       outline-offset: -1px;
     }
 
+    /* LOGIN
+       The login page uses the global `webmail.theme` (the per-account theme
+       only applies after sign-in), so make it match Dracula as well. */
+    .LoginView form {
+      background-color: var(--login-bg-color);
+      border: var(--login-border);
+      color: var(--login-color);
+    }
+
+    .LoginView form * {
+      color: var(--login-color);
+    }
+
+    .LoginView input {
+      background-color: #282A36;
+      border: 1px solid #44475A;
+      color: #F8F8F2;
+    }
+
+    .LoginView input:hover,
+    .LoginView input:focus {
+      border-color: #BD93F9;
+      outline: none;
+    }
+
+    .LoginView .buttonLogin {
+      background-color: #BD93F9; /* Dracula Purple */
+      border-color: #BD93F9;
+      color: #282A36;
+      font-weight: 600;
+    }
+
+    .LoginView .buttonLogin:hover,
+    .LoginView .buttonLogin:focus,
+    .LoginView .buttonLogin:active {
+      background-color: #FF79C6; /* Dracula Pink */
+      border-color: #FF79C6;
+      color: #282A36;
+    }
+
     EOF
   '';
 in
@@ -303,6 +343,34 @@ in
   systemd.tmpfiles.rules = [
     "d ${snappymail_webroot} 0750 caddy caddy - -"
   ];
+
+  # SnappyMail's login page uses the global `webmail.theme`; per-account
+  # themes only kick in after sign-in. Older setups used the Nextcloud theme
+  # here, which renders a black login page with a blue Nextcloud button when
+  # run standalone. Point it (and fresh installs) at the Dracula theme.
+  system.activationScripts.snappymail-dracula = ''
+    cfgDir="${snappymail_webroot}/_data_/_default_/configs"
+    cacheDir="${snappymail_webroot}/_data_/_default_/cache"
+    cfg="$cfgDir/application.ini"
+    changed=0
+
+    install -d -o caddy -g caddy -m 0750 "$cfgDir" "$cacheDir"
+
+    if [ ! -f "$cfg" ]; then
+      printf '%s\n' '[webmail]' 'theme = "Dracula@custom"' > "$cfg"
+      changed=1
+    elif grep -qE '^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$' "$cfg"; then
+      sed -i -E 's#^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$#theme = "Dracula@custom"#' "$cfg"
+      changed=1
+    fi
+    chown caddy:caddy "$cfg"
+    chmod 0640 "$cfg"
+
+    # Drop compiled templates so the updated theme CSS is picked up.
+    if [ "$changed" = 1 ]; then
+      find "$cacheDir" -mindepth 1 -delete
+    fi
+  '';
 
   # PHP-FPM running as caddy user
   services.phpfpm.pools.snappymail = {
