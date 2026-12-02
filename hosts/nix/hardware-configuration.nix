@@ -83,6 +83,9 @@
   networking.useDHCP = lib.mkDefault true;
   # networking.interfaces.enp39s0.useDHCP = lib.mkDefault true;
 
+  # WOL
+  networking.interfaces.enp39s0.wakeOnLan.enable = true;
+
   # enable amd gpu drivers
   # services.xserver.videoDrivers = ["amdgpu"];
 
