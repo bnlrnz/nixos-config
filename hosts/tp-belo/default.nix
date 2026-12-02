@@ -160,10 +160,8 @@ in
     permissions = "u+rx,g+x";
   };
 
-  sops.defaultSopsFile = ../../secrets/tp-belo/webdav_bscw.yaml;
-  sops.secrets."wireguard/tp-belo_private" = {
-    sopsFile = ../../secrets/tp-belo/wireguard.yaml;
-  };
+  sops.defaultSopsFile = ../../secrets/tp-belo.yaml;
+  sops.secrets."wireguard/tp-belo_private" = { };
 
   networking.wg-quick.interfaces = {
     wghome = {

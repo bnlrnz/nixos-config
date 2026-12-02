@@ -16,7 +16,7 @@
     ../../modules/sops.nix
   ];
 
-  sops.defaultSopsFile = ../../secrets/nix-test/webdav_bscw.yaml;
+  sops.defaultSopsFile = ../../secrets/nix-test.yaml;
 
   # Bootloader.
   boot.loader.grub.enable = true;

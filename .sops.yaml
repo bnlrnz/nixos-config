@@ -7,7 +7,7 @@ keys:
   - &nix-test age1gwehdkddk7x5lkwf0a9ywx8rplrn836rr3yc5cn6yhq5jsde49fsmpt2g4
 
 creation_rules:
-  # Legacy layout (kept until the per-host files are merged).
+  # Legacy layout (no longer read by hosts; kept for reference).
   - path_regex: ^secrets/secrets\.yaml$
     key_groups:
       - age:

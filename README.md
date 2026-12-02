@@ -80,7 +80,7 @@ modules/services/          service modules (mail, n8n, WireGuard, ...)
 modules/packages/          package lists
 secrets/                   sops-encrypted YAML
 .sops.yaml                 sops recipients and creation rules
-scripts/                   secret migration helpers
+scripts/                   one-time secret migration helpers
 Makefile                   build/switch/update helpers
 legacy/                    old copy scripts, kept for reference only
 ```
@@ -91,7 +91,7 @@ Secrets are encrypted with [sops-nix](https://github.com/Mic92/sops-nix). Each h
 decrypts with its SSH host key (`/etc/ssh/ssh_host_ed25519_key`); the matching age
 recipient is in `.sops.yaml`.
 
-The target layout is one file per host:
+Each host has one file, referenced by `sops.defaultSopsFile`:
 
 ```text
 secrets/nix.yaml
@@ -101,9 +101,9 @@ secrets/tp-belo.yaml
 secrets/nix-test.yaml
 ```
 
-`nix`, `nix-vps`, and `nix-pi` already use their per-host files. `tp-belo` and
-`nix-test` still use the legacy per-service files under `secrets/<host>/` until
-they are migrated.
+The older per-service files under `secrets/<host>/` are no longer read. They can
+be deleted, together with their creation rules in `.sops.yaml`, once they are no
+longer needed for reference.
 
 ### Admin key
 
@@ -134,34 +134,33 @@ sops.secrets."service/name" = { };
 If the secret is in the host's `sops.defaultSopsFile`, no path is needed;
 otherwise set `sopsFile = ../../secrets/<host>.yaml;`.
 
-For a new host, add its age recipient (derived from its SSH host key) to
-`.sops.yaml`, then run the one-time recipient update on that host:
+### New host
 
-```bash
-sudo ./scripts/update-secret-keys.sh
-```
-
-### Remaining tasks
-
-Only `tp-belo` and `nix-test` still need their secret keys updated:
-
-1. On `tp-belo` and `nix-test`, run:
+1. Derive the host's age recipient from its SSH host key:
 
    ```bash
-   sudo ./scripts/update-secret-keys.sh
+   ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
    ```
 
-2. On `nix`, merge them into per-host files:
+2. Add that recipient and a creation rule for `secrets/<host>.yaml` to
+   `.sops.yaml`.
+
+3. On `nix`, create and encrypt the host file with the admin key:
 
    ```bash
-   SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt ./scripts/merge-host-secrets.sh
+   SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops secrets/<host>.yaml
    ```
 
-3. Point their `sops.defaultSopsFile` at `secrets/tp-belo.yaml` and
-   `secrets/nix-test.yaml`, then rebuild.
+4. Point the host config at it:
 
-The merge script skips hosts it cannot decrypt yet and refuses to overwrite
-existing files, so it is safe to rerun.
+   ```nix
+   sops.defaultSopsFile = ../../secrets/<host>.yaml;
+   ```
+
+The scripts in `scripts/` are one-time helpers for the old per-service layout.
+They remain safe to rerun: `update-secret-keys.sh` adds the admin recipient to
+every file a host can already decrypt, and `merge-host-secrets.sh` merges those
+files into `secrets/<host>.yaml` without overwriting existing files.
 
 ### Troubleshooting
 
@@ -180,15 +179,9 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops updatekeys --yes secrets/<fil
 - `sops-nix`
 - `nixos-mailserver`
 - `nixos-hardware` (Pi 4)
-- `staple-scheduler` (private app source, fetched over SSH)
+- `staple-scheduler` (app source, pinned to a GitHub branch)
 
-`staple-scheduler` is private. A host that builds it needs read access to the repo
-for the user *and* for the Nix daemon/root. If root cannot fetch it, pre-fetch it
-once as the user and then rebuild; the source lands in the shared Nix store:
-
-```bash
-nix flake archive
-sudo nixos-rebuild switch --flake .#$(hostname)
-```
+`staple-scheduler` is fetched from GitHub over HTTPS, so a normal rebuild can
+fetch it without extra credentials.
 
 Update all inputs with `make switch-upgrade` or `nix flake update`.
