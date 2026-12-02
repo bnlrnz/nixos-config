@@ -126,9 +126,7 @@ in
   # enable polkit
   security.polkit.enable = true;
 
-  # idle and lock
-  # allow pam access for swaylock
-  programs.hyprlock.enable = true;
+  # idle, lock, and suspend are handled by Noctalia
 
   # kwallet needed by python keyring
   security.pam.services.kdewallet.enableKwallet = true;
