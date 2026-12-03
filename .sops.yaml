@@ -5,6 +5,7 @@ keys:
   - &nix age1utzqrp7ldlqxlfwr6fmpsh6vndmtg4hejcc9j9qplnvst3atfuxsdl6dnp
   - &tp-belo age18d0j5yx36v80ecu0d7cxth88tpsqly0xjdmmk62ymvjael75paaq3ztewa
   - &nix-test age1gwehdkddk7x5lkwf0a9ywx8rplrn836rr3yc5cn6yhq5jsde49fsmpt2g4
+  - &throwaway age1f2z7nwgxdu8wvnpzds2kwy9ymlzc84tgpkjp7wsp36hcw07s735sz9j2nv
 
 creation_rules:
   # Legacy layout (no longer read by hosts; kept for reference).
@@ -61,8 +62,6 @@ creation_rules:
       - age:
         - *nix-test
         - *admin
-  # TODO: add the throwaway host's age recipient once its SSH host key exists,
-  # then run: sops updatekeys --yes secrets/throwaway.yaml
   - path_regex: ^secrets/throwaway\.yaml$
     key_groups:
       - age:
