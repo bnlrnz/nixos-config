@@ -56,6 +56,7 @@
       nixosConfigurations = {
         nix = mkHost "nix";
         tp-belo = mkHost "tp-belo";
+        throwaway = mkHost "throwaway";
         nix-vps = mkHost "nix-vps";
         nix-pi = mkHost "nix-pi";
         nix-test = mkHost "nix-test";

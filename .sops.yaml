@@ -61,3 +61,9 @@ creation_rules:
       - age:
         - *nix-test
         - *admin
+  # TODO: add the throwaway host's age recipient once its SSH host key exists,
+  # then run: sops updatekeys --yes secrets/throwaway.yaml
+  - path_regex: ^secrets/throwaway\.yaml$
+    key_groups:
+      - age:
+        - *admin

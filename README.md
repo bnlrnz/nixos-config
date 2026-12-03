@@ -61,6 +61,7 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 | --- | --- | --- | --- |
 | `nix` | `x86_64-linux` | `ben` | Desktop, AMD GPU/AI packages, TEMIS access |
 | `tp-belo` | `x86_64-linux` | `belo` | ThinkPad, desktop + TEMIS access |
+| `throwaway` | `x86_64-linux` | `belo` | ThinkPad clone of `tp-belo`, separate hardware |
 | `nix-vps` | `x86_64-linux` | `ben` | Mail, n8n, OpenCloud, Immich, WireGuard |
 | `nix-pi` | `aarch64-linux` | `ben` | Raspberry Pi 4, Home Assistant, AdGuard; builds are offloaded to `nix` |
 | `nix-test` | `x86_64-linux` | `belo` | Kept for compatibility/testing |
@@ -98,6 +99,7 @@ secrets/nix.yaml
 secrets/nix-vps.yaml
 secrets/nix-pi.yaml
 secrets/tp-belo.yaml
+secrets/throwaway.yaml
 secrets/nix-test.yaml
 ```
 
