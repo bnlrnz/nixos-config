@@ -139,8 +139,26 @@
         "nixos-mailserver": "nixos-mailserver",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "scas_browser": "scas_browser",
         "sops-nix": "sops-nix",
         "staple-scheduler": "staple-scheduler"
+      }
+    },
+    "scas_browser": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796387510,
+        "narHash": "sha256-hIwFVnj89dMtV8iWQxu9+4MnFjwI06TA0VzRdzrjob0=",
+        "owner": "bnlrnz",
+        "repo": "scas_browser",
+        "rev": "c6082c644dbc0eb6960c1b5345434854520eee0d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "ref": "main",
+        "repo": "scas_browser",
+        "type": "github"
       }
     },
     "sops-nix": {

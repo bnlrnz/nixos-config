@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   pythonEnv = pkgs.python313.withPackages (
     ps: with ps; [
@@ -13,6 +18,18 @@ let
       tkinter
       # fastmcp is broken with mcp 2.x in nixpkgs 26.11; the Flask service
       # does not import it. Add it back once fastmcp supports mcp 2.x.
+    ]
+  );
+
+  # SCAS Browser follows the upstream main branch via the scas_browser flake
+  # input. The source tree (including the generated scas.db) is read-only in
+  # the store, so gunicorn's socket lives in /run instead.
+  scasSrc = inputs.scas_browser;
+  scasPythonEnv = pkgs.python314.withPackages (
+    ps: with ps; [
+      flask
+      markdown
+      gunicorn
     ]
   );
 
@@ -42,15 +59,16 @@ in
   '';
 
   systemd.services.scas_browser = {
-    description = "Flask app deployed with gunicorn";
+    description = "SCAS Browser Flask app deployed with gunicorn";
     after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
 
     serviceConfig = {
-      ExecStart = "${pythonEnv}/bin/gunicorn --workers 3 --bind unix:/var/www/scas_browser/scas_browser.sock wsgi:app";
-      WorkingDirectory = "/var/www/scas_browser";
-      User = "caddy"; # Replace with the user that should run the service
-      Group = "caddy"; # Replace with the group that should run the service
+      ExecStart = "${scasPythonEnv}/bin/gunicorn --workers 3 --chdir ${scasSrc} --bind unix:/run/scas_browser/scas_browser.sock wsgi:app";
+      WorkingDirectory = "${scasSrc}";
+      RuntimeDirectory = "scas_browser";
+      User = "caddy";
+      Group = "caddy";
       Restart = "always";
     };
   };
@@ -61,7 +79,7 @@ in
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
     }
-    reverse_proxy unix//var/www/scas_browser/scas_browser.sock
+    reverse_proxy unix//run/scas_browser/scas_browser.sock
   '';
 
   # systemd.services.sa3_mcp = {
