@@ -16,6 +16,11 @@
 
     staple-scheduler.url = "github:bnlrnz/staple-scheduler";
     staple-scheduler.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Plain source tree (no flake.nix) for the SCAS Browser Flask app.
+    # Bump with `nix flake update scas_browser` to deploy the latest main.
+    scas_browser.url = "github:bnlrnz/scas_browser/main";
+    scas_browser.flake = false;
   };
 
   outputs =
