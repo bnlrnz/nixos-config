@@ -21,6 +21,9 @@
     # Bump with `nix flake update scas_browser` to deploy the latest main.
     scas_browser.url = "github:bnlrnz/scas_browser/main";
     scas_browser.flake = false;
+
+    spec-butler.url = "github:bnlrnz/3gpp_spec_butler";
+    spec-butler.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

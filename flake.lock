@@ -141,6 +141,7 @@
         "nixpkgs-unstable": "nixpkgs-unstable",
         "scas_browser": "scas_browser",
         "sops-nix": "sops-nix",
+        "spec-butler": "spec-butler",
         "staple-scheduler": "staple-scheduler"
       }
     },
@@ -178,6 +179,26 @@
       "original": {
         "owner": "Mic92",
         "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "spec-butler": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796399323,
+        "narHash": "sha256-Q02nq/XAt6BokbBvTnwBYF4dU2jkDSscQzSH3WHoVZY=",
+        "owner": "bnlrnz",
+        "repo": "3gpp_spec_butler",
+        "rev": "a4b5886c970c706d01a5543004deaef487997606",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "repo": "3gpp_spec_butler",
         "type": "github"
       }
     },
