@@ -4,6 +4,14 @@
   lib,
   ...
 }:
+let
+  # Build NetworkManager-openconnect against OpenSSL instead of GnuTLS.
+  # OpenSSL 3.5 defaults to the hybrid post-quantum X25519MLKEM768 group,
+  # while GnuTLS has no ML-KEM support and falls back to classical X25519.
+  networkmanager-openconnect-openssl = pkgs.networkmanager-openconnect.override {
+    openconnect = pkgs.openconnect_openssl;
+  };
+in
 {
   networking.nameservers = [ "10.50.1.1" ];
   # NFS mounts and Fortinet VPN are client-side only: outbound connections
@@ -16,10 +24,11 @@
 
   # since 25.11 this is kind of broken
   environment.systemPackages = with pkgs; [
-    networkmanager-openconnect
+    openconnect_openssl
+    networkmanager-openconnect-openssl
   ];
-  networking.networkmanager.plugins = with pkgs; [
-    networkmanager-openconnect
+  networking.networkmanager.plugins = [
+    networkmanager-openconnect-openssl
   ];
 
   networking.networkmanager.ensureProfiles.profiles = {
