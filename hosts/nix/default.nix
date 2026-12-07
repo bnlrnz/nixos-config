@@ -162,6 +162,7 @@
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   sops.defaultSopsFile = ../../secrets/nix.yaml;
   sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
+  sops.age.sshKeyPaths = lib.mkForce [ ];
 
   system.stateVersion = "23.11"; # Did you read the comment?
 
