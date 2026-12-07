@@ -268,9 +268,9 @@ in
     font-awesome
     gcc
     gdb
+    gh # github cli
     ghex
     gimp
-
     git
     glib.dev
     glibc
