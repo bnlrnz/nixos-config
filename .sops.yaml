@@ -1,16 +1,11 @@
 keys:
-  # Classical X25519 recipients, kept during the PQ migration.
-  # Remove these once every host decrypts with its PQ key.
+  # Classical X25519 recipients. Only needed for hosts that have not
+  # migrated to their PQ identity yet (tp-belo, throwaway).
   - &admin age1uq4hnzvfg2j8p980su0jzrc93f0h6qj3zp7g3mjvyjx6dtgrs35qxe0g87
-  - &vps age1s8wqjzs5p36cw2pfuejlwude7pfxjjkw2c3jvwyx5m8nhezakc4s8pel3c
-  - &pi age1x7284k6pcjwpw0cptaeucav3rd933kh68eptavac0xggfhhu8c8qceff8h
-  - &nix age1utzqrp7ldlqxlfwr6fmpsh6vndmtg4hejcc9j9qplnvst3atfuxsdl6dnp
   - &tp-belo age18d0j5yx36v80ecu0d7cxth88tpsqly0xjdmmk62ymvjael75paaq3ztewa
-  - &nix-test age1gwehdkddk7x5lkwf0a9ywx8rplrn836rr3yc5cn6yhq5jsde49fsmpt2g4
   - &throwaway age1f2z7nwgxdu8wvnpzds2kwy9ymlzc84tgpkjp7wsp36hcw07s735sz9j2nv
 
-  # Post-quantum hybrid recipients (ML-KEM-768 + X25519). One identity
-  # per host in /var/lib/sops-nix/pq-age-key.txt; admin on nix.
+  # Post-quantum hybrid recipients (ML-KEM-768 + X25519).
   - &admin-pq age1pq14wj3em6j57csydxjs3p6gpj8gd5sdeszq895rxpwfssfxqg9fdwt5gav3d8l50scku33vzsja82366954zj65s9gu88m5umgdw3z8jz98rmg3j8fgwwuuzddzkvzv2qjjv9cqzxucch0vzdnsgecwyft090nqhcv2g8jhst35mmsa3tmxclkytwzcc85uysr6y6x5rjf0t0uyums40rff32ncepkjzk6de7wjgmkeg5203729nuc2g9y28paj8c5225naw9pgwzfvdshw9j038jgv4n5dnptpru9nz4f5n4k5g55my6kdejf6uqvl4v8dr9t4vkknq5q0ws83dqfanhp2pek5mlnvuzzv0z5ka6yyqvr0cqngcxdt34nez2fx9juv0z6dr6zxlc76qvh8wcjwqtkwd49v9mvspjr9j28fcyhh7yjnwm8zuvas9xqx9wrzhp82m5qfmzkk0y2wptghjwaefshnzv9khjtq4tw3zzacq5wdx4y024t4gkjc4ldzmwhvj2w3kavl7utzye90mmjgfwangyl9sm6u5ektwyydy4p2z2h9gzfn6c9d0n6905ny37hsfqk5zn08eddsyep4z8pqxw5s700uw6wl9m6a9gfpgdpv3qgcz4a937fac6x2papy6dtssk2ca3d93d6fs2k2gp59nn45sz0sl0uw49u69na6lq2melgeq5j5japzjpp395hl6gfh6gpnvp490aftypphnqf7cng9xk4426txycz3gnlyyg49drvjsuyktz7yxfrg7y6m7sjlpepv7gkc034sljuuhzw9y69a0fy57tk0zjved64v6kf8j5vxem48w28wcxpy2xylp944av6egnjgyqcv2m9xs4m7ujgzw98xfjmcve9kgkuq748ffpzmgtqjp642n9uqpp4hjga8dmfcsmnr3uxcl0mtpmr8yjyupfy04y0tvsm00h9x9uzx2mgd8ppj4d5zs692m3mjyt8582vyj4486n79vegseqewhptvnw6rdjlr4tcg423x9uqvqd54nu962yk7p4xge2shr8y8lrfkx4xuclwfq328emhwqxfqclly4pj2vmu79eqwz5u2guenhhpczufkrz32xpltgmgjy4v2a7pj2s88q4kj2k039n8l64felhnzl2tg2n7nfskvu9ek9jkp2nykxxjzaevmeq9wjdkh6djedn20jzarnpcyxgwfunjgme9q4pq3fqncpfznpdv6v3twr8xn5gfgz9v640ngm9kmd5huz7jtr9ajrznjqh8n3m87kmmwxngjtllqewgxwc7szn49jkx6c2q2qztv4xvdwlysjshnd6u0mpg0lgt83n73wpc9s3z5xvgtggsdwlcq44enyjc0p40u7e5g52s4kr9f8tcvztwtz6gdl3hw5ltywp5zgp0f2qs50pkdsmmkjl8fxx7qm70k9s95jyf9ud5fkf8xgncn947608kx4385x2ml4qn0xu65ml9hjg4llr7sc9zqlhcex7eftjlz774d24a02wgn2qhff2gy6ke5gymtvm66v3exprgtkm5wf5p4dp6ma477mpy2eu2fnx600xuurzuss2a9fsk9dz6czdfjccn496jmqnz8h6msxk9sak4rxzklvgyltyn8mcptnv4300zsasays4r46k9rtm52sqhwfx82aqj0w220zu3t4uuue45f8t8cw9949dwknzd2j68dg9q2sqpxhpdc4dgyvnal5nt9q75j7t9ghnk2uhx2gn8vu7qgedkjylyyatsqghuzwat4l6kqdws4lmfkdcnw72nw39jw9yx6jxkn0nzgr62awgujdc4fq23g6yan7yafhehf2xk2naux3y7hdyn2k3gn5a93e85lgu7h77l0zfys00xw20v5eqvx3p5c04pqdwyyr66gayaty34u4zg0cqlze62
   - &vps-pq age1pq1gumzgy3eg3gpkmgvtnppppvl0yxy52jzzh27jsvsy3ljaqy98yz52wsxsv8px56dj6npuq3w4gn5sjdphfmnernr43w6a4fd7m923qa4qmt05ra82d9affzq664xhuujk9scxfanlwgpgsse2qz46rcvkhy4gzuprvsh4jrd5522mj8zw3frrne6xkpl9gmjxsfg54tgp9ny2dehm3qpaq5hzh9h2x983t7dwajxcp3a8jgzdksmexqf9jytvru7eyjdqvpc3s66eny3twk4e8xwxztf6f26wpzm2hfp53fqyysk8xd804yvnhx8cvzpfr0ac5s2gvhrr2nawvfxz2dtdj3m5384cseerdv8j7phyj0kende00xv7dj36eq55mvv3gn9cnua5lvt7lxeeapya93pevlgjer7y729jyqxdg20mh258zd530tmwrjcjauvn4avzw9rsp3rvtyyfjt398yxgaze7gfyfwrhczfaq9sk8qy0edtr3wftng79zw7s9j86qx92g9tlk6p3ntuena50y9u22wllddf6aavphs3crnt3wm57s5gpzwzha6cc6sv60at4jfr2l9096wkt6zetzms3xlmmz9tg6mxh2vezvzdhhlf4cxqhjfhg5zucha5d85p3vluz8t0qwll5xgh38kgj6zuph7um8d2ph0xd73m88nqkf8juu6u4py7lqcehzjp3q9vcl6ex6vyryumtpnv35w7r0ejl8cgfvtuudp9vqq635a4kmrrwg8m8w9pct4ka30lgf2v0nks2ydj3z369sx9k5pynp3zeusfjn2m9xrkvwecpwc98pyn0hlp23nmngd6rd9p6w6xtwrymuetm6ksh6qumeg24qcmezckusy6p66tx3skk9r04pfye5wesmlppj85vzfqkp37f8nc69frvegnwns2njx6kk9vy8dhnc2ch9z6clg6f0gspqmlztdt6sa45dwclyt9tkkeuydcmj5mtm2zqtjfvmajh6z289w6wgrvhu22kg6ygjvrshzgcdjdzsf9hwpf2vg4q4mepv9332s6vey4y49dee0zy6d684n3cxpmtqg8mwde63jng46fu4rlzrvvcqkz8yfwfmcvwxfsucpahrd5adpl0r3g3xs2ler5xrfp3s3r45zxc02yapqy63gv9x6wyemhvwxnthdfk8xmhpykgh6n4f5kwcwxx5346j3t7m74npxcvw0h8dgr8sfw89c9q7yn5jynfzeujn0mjuk0vwq9mufc5vxmgqxj4clft4vp89cv73qsjmvsvfc3z0xhffgxsug6szsmgphwqwxk0dvrcl897tpqesnv4nty4zhj2e9a723d2r7rydg5ff07fwsygnw6rfjppzqc0wx2klranxcc8c7tnwdg6xyg3mhqynv5me96e9t2ac9qyxds7sp9mn3w5svfcv8yp5sw64t9tjfqrltwskrmjr9zpwa07qpyfxdnx7zvvxfhsrdx076rdd455qujxhwle9065dxnw7lxdn3s5y6cr5v8vqzlphvvctsqckjr0s2grapyqkzwls8ezqs6djwfxwa9n9jwyyecn4wc8dps8adjy6t32m7rfc4ncv54qu7rndzq86vygy2829gg7juu979x2uf570vu3cnuvvu22qrmw82ntv2dutapy8gzz3lu05e3q424pf2fnkjtp34ysg8q90reu9x3yf54dnd4qz5zrp66uqd0se25ma7wp4nu9da0rywp0c7y0vypcwjxyhgvr40wekeyxyn2wkzhur7euyr5qf996yl7ys4fhsw53thyqv5e4d54pjkl8ykfa6337a49f6g3ptn6tz524kh5a399s6nuenh8ttegzaa8j5txu4cjc3c3dljxra54dewf0pd8dtgy4sfdgrsgdym6km3pg6jden6g2p87n058x4vzv
   - &pi-pq age1pq1tm55j3gzkjdptrrdtyr934xzdgy3y5ted0vc2ds5dj7j4jd62prspes33nsj5jp3pjllvyj3p9j9z2ysv3a9zt7n6wtk6vr2ha5zy7as23svjggll096tspcyh44ye3ts9dhtjzl8256eaj7y4extm8qetlwysmrqtrdghp8kuttq0v4qlpefdtekxlsfqe5uuemxljs3tcsxsn6ayeumpzcw9c99fm9vwqv00eg3tqag7vt792vgek4fx74zkypgsajn3qhrdnf99dg0kk850vqwfwzmwqlmzenxwvr43w9wxhy83a7uwcsaafr8ygfxu29yp9m0znzj7c59xm2vywvd759p85ha2g2l2fva9rgpctf0z3atfya6tq8u2ehhpkffx9y3qpvfzn3dfvjwdqmp3chkrvgcx7ldtu3yal35ef3vnujacfcr9h5sgxr53nq3d4wm3mta9gxkdve8g2928xmswgrnvu4d9ku92ds8g9jaxday998y5erukuqn696xyq8v2kw4p7zmvz5z9cgw6kj272q5ddjdwtq7rg9973zryjexn7vms057zrynfv8s8nqsvgxghuywpqta4cp5kv42eue3nljhqv4wfflxk7zddpnccrupfzk80rqnfm252pq4xu6ws7q36fdztx4kwlwx6vumw95fvu5zplvxunsypa8wdap2df2mt3pr4yq3dmqtvzt6y2natz3t8ly0pwmvxncmdtmyfqcx7fut94jj40lwhjyv2rnhcdx0c6ml6a45a65zz4fpgrpdqwgsuv3j7j5zxqqj0fkkcc7pp3g5rvg7g0svucfgqw0urxsfqkyml9zl53rsqyt0rpq8wuez55v3hw80wltzs8u0dadas527kud75939fhcs5eacpxtglxu27rpgg6j7tnpfqh3r2phtvyffzcsdsug4m0zg7dlxwyyhg843wcxkyazsh0s5482ej9gwa3qd52ljx2qnh6td30jz09vlvfpydta2ddc6kpj8903e8tnspjlnw3dts9utrvhqpz5ktcn2xvv9d6a90squq85xx9hkztx5dmqy7ah3mdpww8y366teg8lu2l2kdsuwr32t2nevelwwl8zvszjd4tzqvzxm4uqj3fedvpntxmvqsc7atrcwe2svfzajeqpdjdag8pq2vmynvdgcg7rjlh7uae0k6nhfu4qyfwrxuca233ncqd9sa7x2qqs6fav40tneyky9vteegfqqyr5sjpvqku9cyplzjl5wrz92uayxcdc4j9ven6p92zdp5fm8pw2r9ktpvs9q65aap5c4zzfd7mt57e8j5zzj3nawczyezr8vhgtev3pc08spxnmuuv07gu9s8cxvfp9xzwu43yvw2z7udftwhmfuzgujk3xznc8pflr0yr9q5z8g72uv8texs9rgujt6lztssc9wfvx9dsnr9wjfzna4pvdncfhgh56p92v8g558p5rclqs2ppe2sgywdt60nuymy79anpf2tkqawzr2pmmew6329g9m6n2839c7zmtrzezx9h2jvlz7cjruk5tcnzmpnaxpraawa80neu0tqnspajukkn70xlcdggdh9azzw49sydnhpv9hx84jx2dtarhf4c9rlzsnn6d99asxwj37sr045r53z24s6huyxsyjd333k47dcupe4hzz30svf23x34njq59rzre7jmykdwuryr8x48fg5nu546f0t6vp454npxm2t8pw2shf2t2dhf233249jx8qanftjvmjmmg7drqcgm0qtqd6kr0df6yj9cc8da63dqm8nu67cdnhc9lxv9hfhu6pc2xjcgzunqppcdnkgjt4npqgjcauwxfyaqhuusrh3dyurpk8zfm6r8x9yr85e30s7c6cer8zaxw293jp5s3yat44ra9ezvswjcahy90m5vuq5yl8snpunsx
@@ -20,84 +15,37 @@ keys:
   - &throwaway-pq age1pq1zf9ne8q9v695c8y952vpmujrl34kvtn2f08ezkt5xfdjyssf42tp0nweefydg4k2qyptkwmv8psvw8q5p0pw5y3asf2vu5p5xf659xxs4yzpg9aev38ujkr7g75q7yxe4xazgua5agdvcxvg7kfu5f6u2wm9k4qdzzja44vrvndmdhd52h8u26p2w7twgexrgsqpsrahgfhyxefhzkzfs9gay7eg99q9enmwxlmzgdc76vtxrpnvnt4jwyujjxs54vfxe5sv8xpfle08pghrjex3c99u374cn9azwu2qse02wjjassaqs9nf80uvsdvk9fquj3k3csjaw3zk5j3rp3er4lpjtz9xdd6a5qvf0urk5muu2mjex78mj9yh5ezfddch640uvzpuegz40ych2p4wnjp5wjyswr0skvkm5y9rk2tkwy447trzw05722dr29dxfw3z5dy6s4q9t92erg50djm9mt945ctkxglt0wp0j76z7cqkn2ntm09h0sa52ff7gxhzu6adsw2qlryew39rhqdltqhpyyyfwzgup8ucqk78w9gchwp6pgdwycxtkycjfdkqp22ls6w7e306j5dyjaggrnjm5lzzyk7sj4d7s5vmlj3kwf4ny4g2v3ylfx7ww27vltnywlj24ejmvs9z2cqm2uzwqz7cxp3s5rkkwlz78dgpkcgwu2ejgq82ksrnktlz59yrgpaxsfm3ttpj9s7mxq0tmshmf6uwhgcmpmxsnfglhr2nnwtq7qd6kvq8lc6r3av0qr5t03pxthym6d72j40rt42ts5mehn9kkzqnkk6xpemex0qce9nu6ft8kg4wuqmvekjpsl55q4jyystuhpgv0edtwrjuvwfy0026ys9muf4plqana6antj2rvfztesrdg2rrnfe6hgry06n3jjxv9qwgduqekx7rhgs34u9rjytfzxwue75wc065zacqskcyjy56exqalsd49r6ft8eg3hmaxjhzkvvy7gtkuzmcrcdc89nj83udy4ul8mq4qauu8m5k4atr9r44v77zmjth2acqtw7f2kcspwy6q96xlq2m8knfkdffeh3acrvxtpudnwqj9rrv8nlqnq5jj86a4f74n635rz2tkvlvzstcer2pn2hxh896u8anulwqjakhv798wwxnqsdpxhpqdm2yyl2n89xs3vkcf36cwdtt4r5x5luvqpjy9d5yvaurz6acy3du5ptuqfazksy4r2wp70q6rl4mzq3y89xdqtrpa96rhlkqfxfunzfgxlvw9xxsnj586edh0yqydvnckzxvzhq3e0xwzj4ufrz89v0wrw8f7633vzc5v75q0rgsqdyywz6lnpsa6fu8ykfx3mnq0geh25agmy65736ya82u6dkqvazaxcmkjz3m8f2w3qmgujqndc9mcpsu9dn0rqnyhdsz62suhdmxzxkw5j8w62anf0g3lqg3p5cuz7styyxmegdtg84g5yak9lusj2c2kszucculktvjf4utw4je4x84e08qppq3xhdj9efchgt6y0kx82fgp7tymakqvzf20y30fxyshzx3den0z9scs69m47wr8zpdc2alh6ge73qjzrle3r8zy6uecqswgkm7z8ax8dchc7f93j63c684wqsc2jwrg993fe9mewtrcywpr0y4e8gvdulmdzmm3ffpa96c279cln42nx2p96r3zrqejvnhhck97z7t5svqqjjynsldegfpunymu8z6uw2zpvv6dwhqy88gt8pfnj5meewm9fewk3aheyeyrgv5zq9ur9tuwwu0g82n2ktvjduwnl3s0h62qkw42eznwz5ngdve8fx8gcfnqx9ak4zrhs4uqa669jzmx5c8egpywlzmjna3f3jmhu2azavqknmp30dqxlyqpxhnzt95up33v3g206w69hllg5x2wvwlcefn
 
 creation_rules:
-  # Legacy layout (no longer read by hosts; kept for reference).
-  - path_regex: ^secrets/secrets\.yaml$
-    key_groups:
-      - age:
-        - *vps
-        - *vps-pq
-        - *pi
-        - *pi-pq
-        - *admin
-        - *admin-pq
-  - path_regex: ^secrets/nix/.*\.yaml$
-    key_groups:
-      - age:
-        - *nix
-        - *nix-pq
-        - *admin
-        - *admin-pq
-  - path_regex: ^secrets/nix-vps/.*\.yaml$
-    key_groups:
-      - age:
-        - *vps
-        - *vps-pq
-        - *admin
-        - *admin-pq
-  - path_regex: ^secrets/tp-belo/.*\.yaml$
-    key_groups:
-      - age:
-        - *tp-belo
-        - *tp-belo-pq
-        - *admin
-        - *admin-pq
-  - path_regex: ^secrets/nix-test/.*\.yaml$
-    key_groups:
-      - age:
-        - *nix-test
-        - *nix-test-pq
-        - *admin
-        - *admin-pq
-  # Per-host layout (target layout).
   - path_regex: ^secrets/nix\.yaml$
     key_groups:
       - age:
-        - *nix
         - *nix-pq
-        - *admin
         - *admin-pq
-  - path_regex: ^secrets/tp-belo\.yaml$
+  - path_regex: ^secrets/tp\-belo\.yaml$
     key_groups:
       - age:
         - *tp-belo
         - *tp-belo-pq
         - *admin
         - *admin-pq
-  - path_regex: ^secrets/nix-vps\.yaml$
+  - path_regex: ^secrets/nix\-vps\.yaml$
     key_groups:
       - age:
-        - *vps
         - *vps-pq
-        - *admin
         - *admin-pq
-  - path_regex: ^secrets/nix-pi\.yaml$
+  - path_regex: ^secrets/nix\-pi\.yaml$
     key_groups:
       - age:
-        - *pi
         - *pi-pq
-        - *admin
         - *admin-pq
-  - path_regex: ^secrets/nix-test\.yaml$
+  - path_regex: ^secrets/nix\-test\.yaml$
     key_groups:
       - age:
-        - *nix-test
         - *nix-test-pq
-        - *admin
         - *admin-pq
   - path_regex: ^secrets/throwaway\.yaml$
     key_groups:
       - age:
-        - *admin
-        - *admin-pq
         - *throwaway
         - *throwaway-pq
+        - *admin
+        - *admin-pq
