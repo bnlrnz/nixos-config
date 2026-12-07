@@ -17,6 +17,7 @@
   ];
 
   sops.defaultSopsFile = ../../secrets/nix-test.yaml;
+  sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
 
   # Bootloader.
   boot.loader.grub.enable = true;
@@ -152,7 +153,7 @@
         i3status # gives you the default i3 status bar
         dex
         xss-lock
-        gcr
+        gcr_3
       ];
     };
     desktopManager.xterm.enable = false;

@@ -197,6 +197,7 @@
 
   # wireguard
   sops.defaultSopsFile = ../../secrets/nix-pi.yaml;
+  sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
   sops.secrets."wireguard/pi_private" = { };
 
   networking.wg-quick.interfaces.wg0 = {
