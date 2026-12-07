@@ -168,6 +168,7 @@
   users.defaultUserShell = pkgs.fish;
 
   sops.defaultSopsFile = ../../secrets/nix-vps.yaml;
+  sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
 
   allowUnfreePackages = [ "corefonts" ];
 
