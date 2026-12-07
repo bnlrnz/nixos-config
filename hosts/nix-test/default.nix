@@ -18,6 +18,7 @@
 
   sops.defaultSopsFile = ../../secrets/nix-test.yaml;
   sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
+  sops.age.sshKeyPaths = lib.mkForce [ ];
 
   # Bootloader.
   boot.loader.grub.enable = true;

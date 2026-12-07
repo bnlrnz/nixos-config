@@ -161,6 +161,8 @@ in
   };
 
   sops.defaultSopsFile = ../../secrets/throwaway.yaml;
+  # Classical fallback until the PQ identity is provisioned on this host.
+  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.secrets."wireguard/throwaway_private" = { };
 
   networking.wg-quick.interfaces = {
