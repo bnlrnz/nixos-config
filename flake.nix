@@ -74,14 +74,5 @@
         x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
         aarch64-linux = nixpkgs.legacyPackages.aarch64-linux.nixfmt;
       };
-
-      packages = {
-        x86_64-linux.merge-secrets = nixpkgs.legacyPackages.x86_64-linux.python3.withPackages (ps: [
-          ps.pyyaml
-        ]);
-        aarch64-linux.merge-secrets = nixpkgs.legacyPackages.aarch64-linux.python3.withPackages (ps: [
-          ps.pyyaml
-        ]);
-      };
     };
 }

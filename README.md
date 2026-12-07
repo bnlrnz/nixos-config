@@ -81,16 +81,13 @@ modules/services/          service modules (mail, n8n, WireGuard, ...)
 modules/packages/          package lists
 secrets/                   sops-encrypted YAML
 .sops.yaml                 sops recipients and creation rules
-scripts/                   one-time secret migration helpers
 Makefile                   build/switch/update helpers
 legacy/                    old copy scripts, kept for reference only
 ```
 
 ## Secrets
 
-Secrets are encrypted with [sops-nix](https://github.com/Mic92/sops-nix). Each host
-decrypts with its SSH host key (`/etc/ssh/ssh_host_ed25519_key`); the matching age
-recipient is in `.sops.yaml`.
+Secrets are encrypted with [sops-nix](https://github.com/Mic92/sops-nix).
 
 Each host has one file, referenced by `sops.defaultSopsFile`:
 
@@ -103,21 +100,30 @@ secrets/throwaway.yaml
 secrets/nix-test.yaml
 ```
 
-The older per-service files under `secrets/<host>/` are no longer read. They can
-be deleted, together with their creation rules in `.sops.yaml`, once they are no
-longer needed for reference.
+### Host keys
+
+`nix`, `nix-vps`, `nix-pi`, and `nix-test` use a post-quantum hybrid age
+identity (ML-KEM-768 + X25519) at `/var/lib/sops-nix/pq-age-key.txt`. Their
+host config contains:
+
+```nix
+sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
+sops.age.sshKeyPaths = lib.mkForce [ ];
+```
+
+`tp-belo` and `throwaway` still decrypt with their SSH host key
+(`/etc/ssh/ssh_host_ed25519_key`) until they are migrated; their files still
+list classical recipients in `.sops.yaml`.
+
+sops-nix installs secrets from the activation script by default. There is no
+`sops-nix.service` to check; a successful `nixos-rebuild switch` and a fresh
+`/run/secrets` are the signal that decryption worked.
 
 ### Admin key
 
-A dedicated admin age key exists at `~/.config/sops/age/keys.txt` on `nix`,
-**outside this repository**. Back it up. Its public key is:
-
-```text
-age1uq4hnzvfg2j8p980su0jzrc93f0h6qj3zp7g3mjvyjx6dtgrs35qxe0g87
-```
-
-The admin key is a recipient of every per-host file, so it can decrypt and edit
-them from `nix`. It is not present on the other hosts.
+The admin age key lives at `~/.config/sops/age/keys.txt` on `nix`, outside this
+repository. It contains both the classical identity and the post-quantum
+identity (`&admin-pq` in `.sops.yaml`). Back it up.
 
 ### Adding or editing secrets
 
@@ -138,14 +144,16 @@ otherwise set `sopsFile = ../../secrets/<host>.yaml;`.
 
 ### New host
 
-1. Derive the host's age recipient from its SSH host key:
+1. On the host, generate a post-quantum identity as root:
 
    ```bash
-   ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+   sudo age-keygen -pq -o /var/lib/sops-nix/pq-age-key.txt
+   sudo chmod 400 /var/lib/sops-nix/pq-age-key.txt
+   sudo age-keygen -y /var/lib/sops-nix/pq-age-key.txt
    ```
 
-2. Add that recipient and a creation rule for `secrets/<host>.yaml` to
-   `.sops.yaml`.
+2. Add the printed `age1pq…` recipient and a creation rule for
+   `secrets/<host>.yaml` to `.sops.yaml`.
 
 3. On `nix`, create and encrypt the host file with the admin key:
 
@@ -157,22 +165,22 @@ otherwise set `sopsFile = ../../secrets/<host>.yaml;`.
 
    ```nix
    sops.defaultSopsFile = ../../secrets/<host>.yaml;
+   sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
+   sops.age.sshKeyPaths = lib.mkForce [ ];
    ```
 
-The scripts in `scripts/` are one-time helpers for the old per-service layout.
-They remain safe to rerun: `update-secret-keys.sh` adds the admin recipient to
-every file a host can already decrypt, and `merge-host-secrets.sh` merges those
-files into `secrets/<host>.yaml` without overwriting existing files.
+### Rotation
+
+`sops updatekeys` only re-wraps the existing data key. Use `sops rotate -i` to
+replace a file's data key, and change the actual long-lived secrets after a
+recipient migration: old encrypted values remain in git history.
 
 ### Troubleshooting
 
-If `sops-install-secrets` reports `0 successful groups`, the host's current SSH
-host key is not a recipient of that file. Update the host key in `.sops.yaml`,
-then rekey from a machine that can decrypt:
-
-```bash
-SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops updatekeys --yes secrets/<file>.yaml
-```
+If `sops-install-secrets` reports `0 successful groups`, the host's key is not
+a recipient of the file. Check that the host's `age1pq…` key is in the matching
+`.sops.yaml` rule, then run `sops updatekeys --yes secrets/<host>.yaml` from
+`nix`.
 
 ## Flake inputs
 
