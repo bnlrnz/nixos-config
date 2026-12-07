@@ -23,7 +23,7 @@ fmt:
 	nix fmt
 
 update:
-	nix flake update
+	nix flake update --commit-lock-file
 
 clean:
 	rm -f result result-*

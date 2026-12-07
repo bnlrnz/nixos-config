@@ -23,7 +23,8 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 
 `nixos-rebuild --upgrade` is channel-based and has no effect with `--flake` in
 NixOS 26.11, so `make switch-upgrade` runs `nix flake update` instead. It updates
-`flake.lock`; commit the result if you want to keep the new pins.
+`flake.lock` in your working tree; commit the result if you want to keep the new
+pins. Prefer `make update` when you want the bump recorded as its own commit.
 
 Other targets:
 
@@ -32,7 +33,7 @@ make build     # build without activating
 make test      # activate temporarily
 make check     # nix flake check
 make fmt       # format Nix files
-make update    # only update flake.lock
+make update    # update flake.lock and commit it
 make clean     # remove local result symlinks
 make gc        # delete old generations and garbage-collect the Nix store
 ```
@@ -195,3 +196,28 @@ a recipient of the file. Check that the host's `age1pq…` key is in the matchin
 fetch it without extra credentials.
 
 Update all inputs with `make switch-upgrade` or `nix flake update`.
+
+### Keeping `flake.lock` sane
+
+`flake.lock` is committed on purpose: it is the single resolved snapshot shared
+by every host. Do not make it machine-specific and do not drop it from git,
+otherwise each checkout re-resolves inputs and hosts drift apart.
+
+To avoid merge conflicts, only update the lock in one place (e.g. on `nix` or
+another designated host) and let everyone else run `make switch` with the
+committed pin. `make update` records the bump as an isolated commit:
+
+```bash
+make update    # nix flake update --commit-lock-file
+```
+
+To bump a single input instead: `nix flake update <input> --commit-lock-file`.
+
+If a lock conflict happens anyway, never hand-merge the JSON. Take one side
+wholesale and regenerate a coherent lock:
+
+```bash
+git checkout --ours flake.lock   # or --theirs; either is fine
+nix flake update
+git add flake.lock && git commit # or: git rebase --continue
+```
