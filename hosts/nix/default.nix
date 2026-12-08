@@ -32,6 +32,10 @@
   # Limit generations
   boot.loader.systemd-boot.configurationLimit = 10;
 
+  # Boot menu waits 5s by default; 1s is enough to pick an older generation if
+  # needed (hold a key to stay in the menu).
+  boot.loader.timeout = 1;
+
   # optimise store
   nix.optimise.automatic = true;
   nix.optimise.dates = [ "12:15" ];

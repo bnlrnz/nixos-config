@@ -10,8 +10,10 @@
 
   hardware.amdgpu.opencl.enable = true;
 
-  boot.initrd.kernelModules = [ "amdgpu" ];
-  services.xserver.videoDrivers = [ "amdgpu" ];
+  # No early KMS: amdgpu is autoloaded by udev after switch-root (see
+  # hosts/nix/hardware-configuration.nix). Wayland/Hyprland uses the kernel
+  # driver plus Mesa from hardware.graphics, so no services.xserver.videoDrivers
+  # entry is needed (that option only selects the Xorg driver, and xserver is off).
 
   # Grant your user rights to access direct rendering nodes
   users.users.ben.extraGroups = [

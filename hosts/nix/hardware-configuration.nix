@@ -19,8 +19,10 @@
     "usb_storage"
     "sd_mod"
   ];
-  boot.initrd.kernelModules = [ "amdgpu" ];
-  boot.kernelParams = [ "amdgpu.gfxoff=0" ];
+  # amdgpu is deliberately not loaded in initrd: root is plain ext4 with no
+  # LUKS/Plymouth, and the initrd load cost ~2.4s (GPU + firmware probe) on the
+  # boot critical path. udev loads it once after switch-root instead; the console
+  # just runs on efifb until then.
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
   boot.supportedFilesystems = [ ];

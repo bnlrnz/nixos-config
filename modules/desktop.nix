@@ -85,4 +85,12 @@
 
   # docker
   virtualisation.docker.enable = true;
+
+  # dockerd does not need a configured network to start, but its package-shipped
+  # unit is ordered after network-online.target. systemd cannot remove that
+  # dependency via a drop-in (only by overriding the whole unit), so instead
+  # skip the helper that holds network-online.target back: nm-online waits for
+  # carrier + DHCP (~5s of boot). With it off, the target is reached immediately
+  # and docker still starts after containerd/docker.socket as before.
+  systemd.services.NetworkManager-wait-online.wantedBy = lib.mkForce [ ];
 }
