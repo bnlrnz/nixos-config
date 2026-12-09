@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [ inputs.spec-butler.nixosModules.default ];
 
@@ -7,9 +7,18 @@
     dataDir = "/var/lib/spec-butler";
     port = 8090;
 
+    # On-demand fetches from the butler UI use this downloader. The weekly
+    # update timer stays disabled; the hub can drive regular updates later.
+    updates.downloader = "${inputs.spec-downloader}/spec_downloader.py";
+    updates.releases = [
+      "i"
+      "j"
+      "k"
+    ];
+    extraPackages = [ pkgs.libreoffice ];
+
     # Put 3GPP PDFs into /var/lib/spec-butler/static and they are picked up by
-    # the directory watcher. Periodic updates stay disabled until an external
-    # spec_downloader.py is available on the host.
+    # the directory watcher.
   };
 
   services.caddy.virtualHosts."butler.b3lo.de".extraConfig = ''

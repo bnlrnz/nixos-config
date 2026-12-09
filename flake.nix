@@ -25,6 +25,9 @@
     spec-butler.url = "github:bnlrnz/3gpp_spec_butler";
     spec-butler.inputs.nixpkgs.follows = "nixpkgs";
 
+    spec-downloader.url = "github:bnlrnz/3GPP_Spec_Downloader";
+    spec-downloader.flake = false;
+
     hub.url = "github:bnlrnz/3gpp_hub";
     hub.inputs.nixpkgs.follows = "nixpkgs";
   };

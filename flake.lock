@@ -163,6 +163,7 @@
         "scas_browser": "scas_browser",
         "sops-nix": "sops-nix",
         "spec-butler": "spec-butler",
+        "spec-downloader": "spec-downloader",
         "staple-scheduler": "staple-scheduler"
       }
     },
@@ -210,16 +211,32 @@
         ]
       },
       "locked": {
-        "lastModified": 1796399323,
-        "narHash": "sha256-Q02nq/XAt6BokbBvTnwBYF4dU2jkDSscQzSH3WHoVZY=",
+        "lastModified": 1796826494,
+        "narHash": "sha256-cWC6BHrHM6G3euzMgZo/QuzmLaucDQSGGrQVVrQbuHs=",
         "owner": "bnlrnz",
         "repo": "3gpp_spec_butler",
-        "rev": "a4b5886c970c706d01a5543004deaef487997606",
+        "rev": "30c8525bce49fbd21799a3b68b0e09714d3e352f",
         "type": "github"
       },
       "original": {
         "owner": "bnlrnz",
         "repo": "3gpp_spec_butler",
+        "type": "github"
+      }
+    },
+    "spec-downloader": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796656251,
+        "narHash": "sha256-yLSFmDqVTVrVA2PQCSSjCqBh5COC+pPh5GYp5UAow/w=",
+        "owner": "bnlrnz",
+        "repo": "3GPP_Spec_Downloader",
+        "rev": "f5c5533616c579659c29ffaa342c22a116cf8b0f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "repo": "3GPP_Spec_Downloader",
         "type": "github"
       }
     },
