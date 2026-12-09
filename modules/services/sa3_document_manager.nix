@@ -25,6 +25,7 @@ let
   # input. The source tree (including the generated scas.db) is read-only in
   # the store, so gunicorn's socket lives in /run instead.
   scasSrc = inputs.scas_browser;
+  hubState = config.services."3gpp-hub".stateDir;
   scasPythonEnv = pkgs.python314.withPackages (
     ps: with ps; [
       flask
@@ -41,8 +42,8 @@ in
   # Seed the canonical database once so the viewer works before the first
   # daily SCAS run. C only copies when the destination is missing.
   systemd.tmpfiles.rules = [
-    "d /var/lib/3gpp-hub/state/scas 0750 3gpp-hub 3gpp-hub -"
-    "C /var/lib/3gpp-hub/state/scas/scas.db 0640 3gpp-hub 3gpp-hub - ${scasSrc}/scas.db"
+    "d ${hubState}/scas 0750 3gpp-hub 3gpp-hub -"
+    "C ${hubState}/scas/scas.db 0640 3gpp-hub 3gpp-hub - ${scasSrc}/scas.db"
   ];
 
   systemd.services.sa3_document_manager = {
@@ -81,8 +82,8 @@ in
       Group = "caddy";
       Restart = "always";
       Environment = [
-        "SCAS_DB=/var/lib/3gpp-hub/state/scas/scas.db"
-        "SCAS_UPDATE_LOG=/var/lib/3gpp-hub/state/scas/update.log"
+        "SCAS_DB=${hubState}/scas/scas.db"
+        "SCAS_UPDATE_LOG=${hubState}/scas/update.log"
       ];
     };
   };
