@@ -28,6 +28,9 @@
     spec-downloader.url = "github:bnlrnz/3GPP_Spec_Downloader";
     spec-downloader.flake = false;
 
+    scas-doc-processor.url = "github:bnlrnz/scas_doc_processor";
+    scas-doc-processor.inputs.nixpkgs.follows = "nixpkgs";
+
     hub.url = "github:bnlrnz/3gpp_hub";
     hub.inputs.nixpkgs.follows = "nixpkgs";
   };

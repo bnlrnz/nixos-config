@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796826326,
-        "narHash": "sha256-27F4jedTcFblJeamni1fI5dxmhRSAjDQGSAGBz5R0f8=",
+        "lastModified": 1796827269,
+        "narHash": "sha256-Yxk1C9CQcOfpJZ6mszZol7h2dShmcY6njaymSEKHFtA=",
         "owner": "bnlrnz",
         "repo": "3gpp_hub",
-        "rev": "e5b60ed9aaeeea42a7b3360ac13ca5c553224c99",
+        "rev": "90e83cbdbb809d6d075590f1679d437d240e2095",
         "type": "github"
       },
       "original": {
@@ -160,6 +160,7 @@
         "nixos-mailserver": "nixos-mailserver",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "scas-doc-processor": "scas-doc-processor",
         "scas_browser": "scas_browser",
         "sops-nix": "sops-nix",
         "spec-butler": "spec-butler",
@@ -167,14 +168,34 @@
         "staple-scheduler": "staple-scheduler"
       }
     },
+    "scas-doc-processor": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796827224,
+        "narHash": "sha256-/kbQJi1YdaTmSvFSMctx6M+UPN8bwXVXjXmDQxr66Gk=",
+        "owner": "bnlrnz",
+        "repo": "scas_doc_processor",
+        "rev": "185208fbcb21b8f93b6ac2f0be5b5ee892bcbd9d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "repo": "scas_doc_processor",
+        "type": "github"
+      }
+    },
     "scas_browser": {
       "flake": false,
       "locked": {
-        "lastModified": 1796387510,
-        "narHash": "sha256-hIwFVnj89dMtV8iWQxu9+4MnFjwI06TA0VzRdzrjob0=",
+        "lastModified": 1796826551,
+        "narHash": "sha256-Yn4ml12eL+L1OR52yyimXmBUmqnwI/AjvMhbnDB34iY=",
         "owner": "bnlrnz",
         "repo": "scas_browser",
-        "rev": "c6082c644dbc0eb6960c1b5345434854520eee0d",
+        "rev": "c9a2a484dec27d981ef4e4edd7591c3fdf5898fa",
         "type": "github"
       },
       "original": {

@@ -35,6 +35,16 @@ let
 
 in
 {
+  # The SCAS Browser reads the canonical database maintained by 3gpp-hub.
+  users.users.caddy.extraGroups = [ "3gpp-hub" ];
+
+  # Seed the canonical database once so the viewer works before the first
+  # daily SCAS run. C only copies when the destination is missing.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/3gpp-hub/state/scas 0750 3gpp-hub 3gpp-hub -"
+    "C /var/lib/3gpp-hub/state/scas/scas.db 0640 3gpp-hub 3gpp-hub - ${scasSrc}/scas.db"
+  ];
+
   systemd.services.sa3_document_manager = {
     description = "Flask app deployed with gunicorn";
     after = [ "network.target" ];
@@ -70,6 +80,10 @@ in
       User = "caddy";
       Group = "caddy";
       Restart = "always";
+      Environment = [
+        "SCAS_DB=/var/lib/3gpp-hub/state/scas/scas.db"
+        "SCAS_UPDATE_LOG=/var/lib/3gpp-hub/state/scas/update.log"
+      ];
     };
   };
   services.caddy.virtualHosts."scas.b3lo.de".extraConfig = ''

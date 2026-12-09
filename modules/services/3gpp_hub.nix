@@ -1,4 +1,13 @@
-{ inputs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
+let
+  processor =
+    inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.default;
+in
 {
   imports = [ inputs.hub.nixosModules.default ];
 
@@ -24,10 +33,37 @@
       }
     ];
 
-    # No scheduled updates yet: the SCAS job needs spec_downloader.py and
-    # zip2database.py on the host, and Spec Butler keeps its own weekly timer
-    # in modules/services/spec_butler.nix.
-    daily.enable = false;
+    # The SCAS pipeline needs the downloader, the doc processor, LibreOffice,
+    # pandoc, and python3 for the processor's text_extr.py subprocess.
+    extraPackages = [
+      pkgs.pandoc
+      pkgs.libreoffice
+      pkgs.python3
+    ];
+
+    jobs.scas_update = {
+      description = "Download changed SCAS documents and rebuild the SCAS database";
+      type = "scas";
+      schedule = "daily";
+      downloader = "${inputs.spec-downloader}/spec_downloader.py";
+      scas_list = "${inputs.spec-downloader}/scas_list.txt";
+      processor = "${processor}/share/scas-doc-processor/zip2database.py";
+      timeout = 7200;
+    };
+
+    daily.enable = true;
+
+    notify = {
+      enable = true;
+      host = "mail.b3lo.de";
+      port = 465;
+      ssl = true;
+      starttls = false;
+      username = "hub@b3lo.de";
+      sender = "hub@b3lo.de";
+      recipients = [ "ben@b3lo.de" ];
+      passwordFile = config.sops.secrets."hub_mail_password".path;
+    };
   };
 
   services.caddy.virtualHosts."hub.b3lo.de".extraConfig = ''

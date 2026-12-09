@@ -269,6 +269,12 @@ in
     }
   '';
 
+  sops.secrets."hub_mail_password" = {
+    owner = "3gpp-hub";
+    group = "3gpp-hub";
+    mode = "0400";
+  };
+
   ###############
   # Mailserver
   ###############
@@ -302,6 +308,9 @@ in
       "lisanne-bsi@b3lo.de" = {
         hashedPasswordFile = "/etc/lisanne_mailpw";
         aliases = [ "lisanne@b3lo.de" ];
+      };
+      "hub@b3lo.de" = {
+        passwordFile = config.sops.secrets."hub_mail_password".path;
       };
     };
 
