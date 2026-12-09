@@ -31,6 +31,9 @@
     scas-doc-processor.url = "github:bnlrnz/scas_doc_processor";
     scas-doc-processor.inputs.nixpkgs.follows = "nixpkgs";
 
+    sa3-document-manager.url = "github:bnlrnz/sa3_document_manager";
+    sa3-document-manager.inputs.nixpkgs.follows = "nixpkgs";
+
     hub.url = "github:bnlrnz/3gpp_hub";
     hub.inputs.nixpkgs.follows = "nixpkgs";
   };

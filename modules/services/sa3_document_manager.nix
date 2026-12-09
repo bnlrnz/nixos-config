@@ -5,21 +5,7 @@
   ...
 }:
 let
-  pythonEnv = pkgs.python313.withPackages (
-    ps: with ps; [
-      flask
-      flask-cors
-      gunicorn
-      pandas
-      markdown
-      openpyxl
-      pathlib2
-      requests
-      tkinter
-      # fastmcp is broken with mcp 2.x in nixpkgs 26.11; the Flask service
-      # does not import it. Add it back once fastmcp supports mcp 2.x.
-    ]
-  );
+  sa3Pkg = inputs.sa3-document-manager.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # SCAS Browser follows the upstream main branch via the scas_browser flake
   # input. The source tree (including the generated scas.db) is read-only in
@@ -42,6 +28,7 @@ in
   # Seed the canonical database once so the viewer works before the first
   # daily SCAS run. C only copies when the destination is missing.
   systemd.tmpfiles.rules = [
+    "d /var/www/sa3_document_manager 0755 caddy caddy -"
     "d ${hubState}/scas 0750 3gpp-hub 3gpp-hub -"
     "C ${hubState}/scas/scas.db 0640 3gpp-hub 3gpp-hub - ${scasSrc}/scas.db"
   ];
@@ -52,7 +39,7 @@ in
     wantedBy = [ "multi-user.target" ];
 
     serviceConfig = {
-      ExecStart = "${pythonEnv}/bin/gunicorn --workers 3 --bind unix:/var/www/sa3_document_manager/sa3_document_manager.sock wsgi:app";
+      ExecStart = "${sa3Pkg}/bin/sa3-document-manager --workers 3 --bind unix:/var/www/sa3_document_manager/sa3_document_manager.sock wsgi:app";
       WorkingDirectory = "/var/www/sa3_document_manager";
       User = "caddy"; # Replace with the user that should run the service
       Group = "caddy"; # Replace with the group that should run the service

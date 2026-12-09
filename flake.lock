@@ -160,12 +160,33 @@
         "nixos-mailserver": "nixos-mailserver",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "sa3-document-manager": "sa3-document-manager",
         "scas-doc-processor": "scas-doc-processor",
         "scas_browser": "scas_browser",
         "sops-nix": "sops-nix",
         "spec-butler": "spec-butler",
         "spec-downloader": "spec-downloader",
         "staple-scheduler": "staple-scheduler"
+      }
+    },
+    "sa3-document-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796830798,
+        "narHash": "sha256-VdehP0BqlUxOBGAVydeMDbeXd9Fm9k76g5fPOiBYFBg=",
+        "owner": "bnlrnz",
+        "repo": "sa3_document_manager",
+        "rev": "634f16810c2c714ad8e7f3e285d4cca52e4f8675",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "repo": "sa3_document_manager",
+        "type": "github"
       }
     },
     "scas-doc-processor": {
