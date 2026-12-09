@@ -16,6 +16,7 @@
     ../../modules/unfree.nix
     ../../modules/services/sa3_document_manager.nix
     ../../modules/services/spec_butler.nix
+    ../../modules/services/3gpp_hub.nix
     ../../modules/services/wireguard.nix
     ../../modules/services/mailserver.nix
     ../../modules/services/immich.nix
