@@ -36,6 +36,11 @@
 
     hub.url = "github:bnlrnz/3gpp_hub";
     hub.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Public code only; the login-gated portal cache is fetched on the
+    # host (see modules/services/3gpp_hub.nix, gpp-stats-fetch).
+    stats.url = "github:bnlrnz/3gpp_stats";
+    stats.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

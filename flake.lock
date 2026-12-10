@@ -166,7 +166,8 @@
         "sops-nix": "sops-nix",
         "spec-butler": "spec-butler",
         "spec-downloader": "spec-downloader",
-        "staple-scheduler": "staple-scheduler"
+        "staple-scheduler": "staple-scheduler",
+        "stats": "stats"
       }
     },
     "sa3-document-manager": {
@@ -299,6 +300,26 @@
       "original": {
         "owner": "bnlrnz",
         "repo": "staple-scheduler",
+        "type": "github"
+      }
+    },
+    "stats": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796944445,
+        "narHash": "sha256-mUQgQsIf+4oJPysyBJ5P4/BS+jzUN2hVebsc1GGVNeM=",
+        "owner": "bnlrnz",
+        "repo": "3gpp_stats",
+        "rev": "b00db9d24ae4c05506e72d8f7e85770333120770",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "repo": "3gpp_stats",
         "type": "github"
       }
     }

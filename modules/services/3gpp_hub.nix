@@ -6,17 +6,10 @@
 }:
 let
   processor = inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  statsPython = pkgs.python313.withPackages (ps: with ps; [
-    pandas
-    matplotlib
-    openpyxl
-    pillow
-    requests
-    numpy
-    pyyaml
-    ipdb
-    keyring
-  ]);
+  # 3gpp_stats is a flake input: packages.default is its runtime Python
+  # environment, inputs.stats itself is the (public) source tree.
+  statsSrc = inputs.stats;
+  statsPython = inputs.stats.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   imports = [ inputs.hub.nixosModules.default ];
@@ -191,20 +184,65 @@ in
     '';
   };
 
-  # Seed the analytics toolchains from /home/ben/analytics-src on activation.
+  # Seed the analytics toolchain from the pinned stats flake input on
+  # activation. cache/, db/ and the TDoc-list spreadsheets are data-plane
+  # files (fetched on the host, see gpp-stats-fetch below) and are
+  # excluded so activations never wipe them.
   system.activationScripts.hubAnalyticsData = {
     deps = [ "users" ];
     text = ''
+      dest=/var/lib/3gpp-hub/analytics/3gpp_stats
       install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub/analytics
-      if [ -d /home/ben/analytics-src/3gpp_stats ]; then
-        ${pkgs.rsync}/bin/rsync -a --delete /home/ben/analytics-src/3gpp_stats/ /var/lib/3gpp-hub/analytics/3gpp_stats/
-        install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub/analytics/3gpp_stats-output
-        ${pkgs.rsync}/bin/rsync -a --delete \
-          --include='*/' --include='*.png' --include='*.gif' --include='*.txt' --exclude='*' \
-          /home/ben/analytics-src/3gpp_stats/ /var/lib/3gpp-hub/analytics/3gpp_stats-output/
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        --exclude=/cache/ --exclude=/db/ --exclude='/*.xlsx' --exclude=/.git/ \
+        ${statsSrc}/ $dest/
+      install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub/analytics/3gpp_stats-output
+      # One-time migration: seed data-plane files from the legacy
+      # hand-synced checkout where they are still missing in $dest.
+      legacy=/home/ben/analytics-src/3gpp_stats
+      if [ -d $legacy ]; then
+        ${pkgs.rsync}/bin/rsync -a --ignore-existing $legacy/*.xlsx $dest/ || true
+        [ -d $legacy/cache ] && ${pkgs.rsync}/bin/rsync -a --ignore-existing $legacy/cache/ $dest/cache/ || true
+        [ -d $legacy/db ] && ${pkgs.rsync}/bin/rsync -a --ignore-existing $legacy/db/ $dest/db/ || true
       fi
       chown -R 3gpp-hub:3gpp-hub /var/lib/3gpp-hub/analytics
     '';
+  };
+
+  # 3GPP portal credentials for the stats cache fetch, as env-style lines
+  # (GPPSTATS_USER=… / GPPSTATS_PASSWORD=…). Add/replace the value with:
+  #   sops set secrets/nix-vps.yaml '["gppstats_portal"]' '"GPPSTATS_USER=…\nGPPSTATS_PASSWORD=…\n"'
+  sops.secrets."gppstats_portal" = {
+    owner = "3gpp-hub";
+    group = "3gpp-hub";
+    mode = "0400";
+  };
+
+  # Incremental portal fetch + DB rebuild. Bootstrapping an empty cache
+  # takes ~1,450 requests (allow up to 2h); steady-state runs are minutes.
+  systemd.services.gpp-stats-fetch = {
+    description = "Fetch 3GPP portal attendance snapshots and rebuild the stats DB";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = "3gpp-hub";
+      Group = "3gpp-hub";
+      WorkingDirectory = "/var/lib/3gpp-hub/analytics/3gpp_stats";
+      EnvironmentFile = config.sops.secrets."gppstats_portal".path;
+      TimeoutStartSec = "2h";
+      ExecStart = "${pkgs.bash}/bin/bash -c '${statsPython}/bin/python3 -m gpp_stats fetch meetings --raw cache --end \"$(date +%F)\" && ${statsPython}/bin/python3 -m gpp_stats fetch participants --raw cache && ${statsPython}/bin/python3 -m gpp_stats ingest --raw cache --db db/3gpp.sqlite'";
+    };
+  };
+
+  systemd.timers.gpp-stats-fetch = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "weekly";
+      RandomizedDelaySec = "1h";
+      Persistent = true;
+      Unit = "gpp-stats-fetch.service";
+    };
   };
 
   services.caddy.virtualHosts."hub.b3lo.de".extraConfig = ''
