@@ -165,6 +165,7 @@ in
   sops.age.keyFile = "/var/lib/sops-nix/pq-age-key.txt";
   sops.age.sshKeyPaths = lib.mkForce [ ];
   sops.secrets."wireguard/throwaway_private" = { };
+  sops.secrets."wstunnel/prefix" = { };
 
   networking.wg-quick.interfaces = {
     wghome = {
@@ -189,7 +190,9 @@ in
       address = [ "10.10.11.204/24" ];
       privateKeyFile = config.sops.secrets."wireguard/throwaway_private".path;
 
-      preUp = "${pkgs.wstunnel}/bin/wstunnel client --http-upgrade-path-prefix '4mtGd8IBgogyJr54ihNaTDirU4SkTqjb7dvhnRy6dcnYSUsiMgoVCqQXaHuocYcv' -L 'udp://51820:127.0.0.1:51820?timeout_sec=0' wss://tunnel.b3lo.de/& sleep 3";
+      preUp = "wsprefix=$(${pkgs.coreutils}/bin/tr -d '\\r\\n' < ${
+        config.sops.secrets."wstunnel/prefix".path
+      }); ${pkgs.wstunnel}/bin/wstunnel client --http-upgrade-path-prefix \"$wsprefix\" -L 'udp://51820:127.0.0.1:51820?timeout_sec=0' wss://tunnel.b3lo.de/& sleep 3";
       postDown = "${pkgs.killall}/bin/killall wstunnel";
 
       peers = [

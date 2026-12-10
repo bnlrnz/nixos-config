@@ -124,6 +124,18 @@ in
       EnvironmentFile = "${stateDir}/env";
       StateDirectory = appName;
       WorkingDirectory = stateDir;
+
+      # preStart copies templates/static into the state dir, so it stays
+      # writable via StateDirectory; everything else is read-only.
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectHome = true;
+      ProtectSystem = "strict";
+      RestrictAddressFamilies = [
+        "AF_UNIX"
+        "AF_INET"
+        "AF_INET6"
+      ];
     };
   };
   systemd.tmpfiles.rules = [
@@ -132,6 +144,13 @@ in
 
   services.caddy.virtualHosts.${domain} = {
     extraConfig = ''
+      header / {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+      }
       reverse_proxy localhost:${builtins.toString appPort}
     '';
   };

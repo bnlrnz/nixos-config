@@ -22,8 +22,25 @@ let
 
 in
 {
-  # The SCAS Browser reads the canonical database maintained by 3gpp-hub.
-  users.users.caddy.extraGroups = [ "3gpp-hub" ];
+  # Dedicated users so a Flask/gunicorn compromise does not inherit the
+  # caddy identity (TLS private keys, SnappyMail data, ...). The SCAS
+  # Browser reads the canonical database maintained by 3gpp-hub, hence the
+  # supplementary group. The SA3 checkout under /var/www stays caddy-owned
+  # (deployed/updated outside NixOS); the service only needs to read it,
+  # plus group-caddy write where the checkout grants it.
+  users.users.sa3 = {
+    isSystemUser = true;
+    group = "sa3";
+    extraGroups = [ "caddy" ];
+  };
+  users.groups.sa3 = { };
+
+  users.users.scas = {
+    isSystemUser = true;
+    group = "scas";
+    extraGroups = [ "3gpp-hub" ];
+  };
+  users.groups.scas = { };
 
   # Seed the canonical database once so the viewer works before the first
   # daily SCAS run. C only copies when the destination is missing.
@@ -39,21 +56,42 @@ in
     wantedBy = [ "multi-user.target" ];
 
     serviceConfig = {
-      ExecStart = "${sa3Pkg}/bin/sa3-document-manager --workers 3 --bind unix:/var/www/sa3_document_manager/sa3_document_manager.sock wsgi:app";
+      ExecStart = "${sa3Pkg}/bin/sa3-document-manager --workers 3 --bind unix:/run/sa3_document_manager/sa3_document_manager.sock wsgi:app";
       WorkingDirectory = "/var/www/sa3_document_manager";
-      User = "caddy"; # Replace with the user that should run the service
-      Group = "caddy"; # Replace with the group that should run the service
+      User = "sa3";
+      # Primary group caddy so the gunicorn socket is group-connectable
+      # by the proxy (0770 with the umask below); others get nothing.
+      Group = "caddy";
       Restart = "always";
+
+      # Socket lives in a runtime dir; caddy needs connect access, hence
+      # 0755 on the dir; socket is 0770 group-caddy via umask+Group above.
+      RuntimeDirectory = "sa3_document_manager";
+      RuntimeDirectoryMode = "0755";
+      UMask = "0007";
+
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectHome = true;
+      ProtectSystem = "strict";
+      ReadWritePaths = [ "/var/www/sa3_document_manager" ];
+      RestrictAddressFamilies = [
+        "AF_UNIX"
+        "AF_INET"
+        "AF_INET6"
+      ];
     };
   };
   services.caddy.virtualHosts."sa3.b3lo.de".extraConfig = ''
     header / {
-      Strict-Transport-Security "max-age=31536000;"
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
     }
-    reverse_proxy unix//var/www/sa3_document_manager/sa3_document_manager.sock
+    reverse_proxy unix//run/sa3_document_manager/sa3_document_manager.sock
   '';
 
   systemd.services.scas_browser = {
@@ -65,9 +103,21 @@ in
       ExecStart = "${scasPythonEnv}/bin/gunicorn --workers 3 --chdir ${scasSrc} --bind unix:/run/scas_browser/scas_browser.sock wsgi:app";
       WorkingDirectory = "${scasSrc}";
       RuntimeDirectory = "scas_browser";
-      User = "caddy";
+      RuntimeDirectoryMode = "0755";
+      UMask = "0007";
+      User = "scas";
       Group = "caddy";
       Restart = "always";
+
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectHome = true;
+      ProtectSystem = "strict";
+      RestrictAddressFamilies = [
+        "AF_UNIX"
+        "AF_INET"
+        "AF_INET6"
+      ];
       Environment = [
         "SCAS_DB=${hubState}/scas/scas.db"
         "SCAS_UPDATE_LOG=${hubState}/scas/update.log"
@@ -76,8 +126,10 @@ in
   };
   services.caddy.virtualHosts."scas.b3lo.de".extraConfig = ''
     header / {
-      Strict-Transport-Security "max-age=31536000;"
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
     }

@@ -92,6 +92,28 @@
   # Disable ftrace debugging
   boot.kernel.sysctl."kernel.ftrace_enabled" = lib.mkForce null;
 
+  # Additional hardening sysctls that do not affect legitimate local
+  # operation (only volunteered services on a VPS, no desktop tooling):
+  # - yama: only ancestors may ptrace a process (strace of own children OK)
+  # - dmesg_restrict: kernel log needs CAP_SYSLOG/root
+  # - unprivileged_bpf_disabled=2: no unprivileged bpf() at all
+  # - userfaultfd: off for unprivileged users (kernel exploit primitive)
+  # - suid_dumpable=0: no core dumps of setuid binaries
+  # - sysrq=0: Magic SysRq keys off (provider console still works)
+  boot.kernel.sysctl."kernel.yama.ptrace_scope" = 1;
+  boot.kernel.sysctl."kernel.dmesg_restrict" = 1;
+  boot.kernel.sysctl."kernel.unprivileged_bpf_disabled" = 2;
+  boot.kernel.sysctl."vm.unprivileged_userfaultfd_disable" = 1;
+  boot.kernel.sysctl."fs.suid_dumpable" = 0;
+  boot.kernel.sysctl."kernel.sysrq" = 0;
+  boot.kernel.sysctl."fs.protected_hardlinks" = 1;
+  boot.kernel.sysctl."fs.protected_symlinks" = 1;
+  boot.kernel.sysctl."net.ipv4.tcp_syncookies" = 1;
+
+  # NOTE: security.lockKernelModules intentionally NOT set -- wireguard
+  # (and netfilter helpers) are loadable modules that services expect to
+  # autoload after boot; locking would break the VPN.
+
   # Enable strict reverse path filtering (that is, do not attempt to route
   # packets that "obviously" do not belong to the iface's network; dropped
   # packets are logged as martians).
@@ -134,14 +156,28 @@
   boot.loader.grub.device = "/dev/sda"; # or "nodev" for efi only
 
   networking.hostName = "nix-vps"; # Define your hostname.
-  # Pick only one of the below networking options.
-  networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
 
-  # NixOS mailserver 26.11 requires a DNSSEC-capable recursive resolver.
-  networking.nameservers = [
-    "1.1.1.1"
-    "9.9.9.9"
-  ];
+  # Headless server: declarative networkd + resolved instead of
+  # NetworkManager. ens18 gets DHCP (see hardware-configuration.nix
+  # networking.useDHCP). DNSSEC: resolved validates when the upstream
+  # supports it (allow-downgrade), with encrypted fallbacks so a provider
+  # resolver that rewrites/filters queries cannot silently downgrade the
+  # mailserver's DNSSEC/DANE checks. NB: the mailserver module warns that
+  # NixOS disables resolved DNSSEC by default; setting it explicitly here
+  # is the override that warning asks about.
+  networking.networkmanager.enable = false;
+  # The mailserver's dnsResolver assertion does not recognize resolved
+  # (even with DNSSEC explicitly enabled below), so opt out deliberately.
+  mailserver.assertions.dnsResolver = false;
+  networking.useNetworkd = true;
+  services.resolved = {
+    enable = true;
+    dnssec = "allow-downgrade";
+    fallbackDns = [
+      "1.1.1.1#cloudflare-dns.com"
+      "9.9.9.9#dns.quad9.net"
+    ];
+  };
 
   # Set your time zone.
   time.timeZone = "Europe/Berlin";
@@ -160,9 +196,7 @@
     isNormalUser = true;
     extraGroups = [
       "wheel"
-      "nextcloud"
-      "caddy"
-    ]; # Enable ‘sudo’ for the user.
+    ]; # Enable ‘sudo’ for the user. (caddy/nextcloud dropped: stale)
     shell = pkgs.fish;
   };
 
@@ -174,12 +208,6 @@
 
   allowUnfreePackages = [ "corefonts" ];
 
-  programs.nix-ld.enable = true;
-  programs.nix-ld.libraries = with pkgs; [
-    # Add any missing dynamic libraries for unpackaged programs
-    # here, NOT in environment.systemPackages
-  ];
-
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
@@ -189,7 +217,6 @@
     curl
     fd
     ripgrep
-    gcc
     bat
     eza
     dust
@@ -202,12 +229,43 @@
     yazi
   ];
 
-  # Enable the OpenSSH daemon.
+  # Enable the OpenSSH daemon. Public on :22, but strictly key-only:
+  # AuthenticationMethods + no keyboard-interactive means PAM passwords
+  # (e.g. ben's sudo password, managed imperatively -- mutableUsers stays
+  # enabled) cannot be used to log in over SSH at all. fail2ban (below)
+  # throttles the remaining guessing/scanning.
   services.openssh = {
     enable = true;
     settings = {
       PermitRootLogin = "no";
       PasswordAuthentication = false; # public key only
+      KbdInteractiveAuthentication = false;
+      AuthenticationMethods = "publickey";
+      AllowUsers = [ "ben" ];
+      MaxAuthTries = 3;
+      PermitEmptyPasswords = false;
+    };
+  };
+
+  # Rate-limit credential guessing. The sshd jail is added automatically
+  # (systemd journal backend); postfix/dovecot jails cover SMTP/IMAP auth
+  # -- which also throttles webmail guessing, since SnappyMail logs in
+  # against Dovecot. SnappyMail itself has no login rate limit, so this
+  # is the effective brake for webmail too. Verify after deploy with
+  # `fail2ban-client status <jail>`.
+  services.fail2ban = {
+    enable = true;
+    maxretry = 5;
+    jails = {
+      postfix.settings = {
+        filter = "postfix";
+        journalmatch = "-u postfix.service";
+      };
+      dovecot.settings = {
+        filter = "dovecot[mode=aggressive]";
+        journalmatch = "-u dovecot2.service";
+        maxretry = 5;
+      };
     };
   };
 
@@ -215,10 +273,12 @@
     enable = true;
     virtualHosts."b3lo.de".extraConfig = ''
       header / {
-      	Strict-Transport-Security "max-age=31536000;"
+      	Strict-Transport-Security "max-age=31536000; includeSubDomains"
       	  X-XSS-Protection "1; mode=block"
       	  X-Content-Type-Options "nosniff"
       	  X-Frame-Options "DENY"
+      	  Referrer-Policy "strict-origin-when-cross-origin"
+      	  Permissions-Policy "camera=(), microphone=(), geolocation=()"
       }
       encode gzip
       file_server
@@ -226,10 +286,12 @@
     '';
     virtualHosts."lorenzjoerg.de".extraConfig = ''
       header / {
-      	Strict-Transport-Security "max-age=31536000;"
+      	Strict-Transport-Security "max-age=31536000; includeSubDomains"
       	  X-XSS-Protection "1; mode=block"
       	  X-Content-Type-Options "nosniff"
       	  X-Frame-Options "DENY"
+      	  Referrer-Policy "strict-origin-when-cross-origin"
+      	  Permissions-Policy "camera=(), microphone=(), geolocation=()"
       }
       encode gzip
       file_server

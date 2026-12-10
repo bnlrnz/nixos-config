@@ -257,6 +257,12 @@ in
   imports = [ inputs.nixos-mailserver.nixosModules.default ];
 
   services.caddy.virtualHosts."mail.b3lo.de".extraConfig = ''
+    # SnappyMail sets its own CSP/Referrer-Policy; only add what's missing.
+    header / {
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
+      X-Content-Type-Options "nosniff"
+      X-Frame-Options "DENY"
+    }
     root * ${snappymailDracula}
     php_fastcgi unix/${config.services.phpfpm.pools.snappymail.socket}
     file_server
@@ -272,6 +278,18 @@ in
   sops.secrets."hub_mail_password" = {
     owner = "3gpp-hub";
     group = "3gpp-hub";
+    mode = "0400";
+  };
+
+  # bcrypt hashes for the human accounts, migrated from the hand-placed
+  # /etc/ben_mailpw + /etc/lisanne_mailpw files. Dovecot reads them at
+  # login time, hence owner dovecot2.
+  sops.secrets."mail/ben_hashed_password" = {
+    owner = "dovecot2";
+    mode = "0400";
+  };
+  sops.secrets."mail/lisanne_hashed_password" = {
+    owner = "dovecot2";
     mode = "0400";
   };
 
@@ -298,7 +316,7 @@ in
     # nix-shell -p mkpasswd --run 'mkpasswd -sm bcrypt'
     accounts = {
       "ben@b3lo.de" = {
-        hashedPasswordFile = "/etc/ben_mailpw";
+        hashedPasswordFile = config.sops.secrets."mail/ben_hashed_password".path;
         aliases = [
           "me@b3lo.de"
           "security@b3lo.de"
@@ -306,7 +324,7 @@ in
         ];
       };
       "lisanne-bsi@b3lo.de" = {
-        hashedPasswordFile = "/etc/lisanne_mailpw";
+        hashedPasswordFile = config.sops.secrets."mail/lisanne_hashed_password".path;
         aliases = [ "lisanne@b3lo.de" ];
       };
       "hub@b3lo.de" = {
@@ -349,8 +367,21 @@ in
   ###############
   # Snappymail
   ###############
+  # Dedicated user for the webmail PHP pool, so webmail code/data never
+  # runs with the caddy identity (which also holds every TLS private key
+  # and serves the Grav site). Caddy only needs group access to the
+  # PHP-FPM socket (see the pool's listen.group below). The `z` tmpfiles
+  # line recursively re-owns the existing data tree on first switch.
+  users.users.snappymail = {
+    isSystemUser = true;
+    group = "snappymail";
+  };
+  users.groups.snappymail = { };
+
   systemd.tmpfiles.rules = [
-    "d ${snappymail_webroot} 0750 caddy caddy - -"
+    "d ${snappymail_webroot} 0750 snappymail snappymail - -"
+    "z ${snappymail_webroot} 0750 snappymail snappymail - -"
+    "d /var/cache/mail-backup 0700 root root - -"
   ];
 
   # SnappyMail's login page uses the global `webmail.theme`; per-account
@@ -363,7 +394,7 @@ in
     cfg="$cfgDir/application.ini"
     changed=0
 
-    ${pkgs.coreutils}/bin/install -d -o caddy -g caddy -m 0750 "$cfgDir" "$cacheDir"
+    ${pkgs.coreutils}/bin/install -d -o snappymail -g snappymail -m 0750 "$cfgDir" "$cacheDir"
 
     if [ ! -f "$cfg" ]; then
       printf '%s\n' '[webmail]' 'theme = "Dracula@custom"' > "$cfg"
@@ -372,7 +403,7 @@ in
       ${pkgs.gnused}/bin/sed -i -E 's#^theme[[:space:]]*=[[:space:]]*"NextcloudV25\+"$#theme = "Dracula@custom"#' "$cfg"
       changed=1
     fi
-    ${pkgs.coreutils}/bin/chown caddy:caddy "$cfg"
+    ${pkgs.coreutils}/bin/chown snappymail:snappymail "$cfg"
     ${pkgs.coreutils}/bin/chmod 0640 "$cfg"
 
     # Drop compiled templates so the updated theme CSS is picked up.
@@ -381,10 +412,11 @@ in
     fi
   '';
 
-  # PHP-FPM running as caddy user
+  # PHP-FPM running as the dedicated snappymail user; Caddy reaches the
+  # socket via the caddy group (0660 instead of the previous 0600/caddy).
   services.phpfpm.pools.snappymail = {
-    user = "caddy";
-    group = "caddy";
+    user = "snappymail";
+    group = "snappymail";
     phpOptions = {
       "upload_max_filesize" = "100M";
       "post_max_size" = "50M";
@@ -395,73 +427,72 @@ in
       "pm.start_servers" = "2";
       "pm.min_spare_servers" = "1";
       "pm.max_spare_servers" = "3";
-      "listen.owner" = "caddy";
+      "listen.owner" = "snappymail";
       "listen.group" = "caddy";
-      "listen.mode" = "0600";
+      "listen.mode" = "0660";
     };
   };
 
   ###############
   # Mail Backup
   ###############
+  # Encrypted restic backup of /var/vmail. The repository lives inside the
+  # OpenCloud user storage (same place as the old plaintext rsync copy),
+  # but anyone browsing that folder now only sees encrypted chunks. Note
+  # this still protects only against deletion/corruption on this host --
+  # for real durability, point RESTIC_REPOSITORY at an off-host target
+  # (another machine, storage box, ...) and keep the password in sops.
+  sops.secrets."mail_backup/restic_password" = { };
+
   systemd = {
     services.mail-to-opencloud-backup = {
-      description = "Backup mailserver to Opencloud user folder";
+      description = "Encrypted restic backup of the mailspool to OpenCloud storage";
 
-      # Required packages for the backup script
-      path = with pkgs; [ rsync ];
-
-      unitConfig = {
-        OnSuccess = "opencloud.service";
-      };
+      path = with pkgs; [ restic ];
 
       serviceConfig = {
         Type = "oneshot";
-        # Run as root to access both mail and nextcloud directories
+        # Run as root to read the whole mailspool (0700 virtualMail tree)
         User = "root";
 
-        # Security hardening (optional but recommended)
         ProtectSystem = "strict";
         ReadWritePaths = [
           "/var/vmail"
+          "/var/cache/mail-backup"
           "/var/lib/opencloud/storage/users/users/aeb91904-01ed-4b87-84e9-8a88a161fee5/Sonstiges"
         ];
         ProtectHome = true;
         NoNewPrivileges = true;
 
-        # Logging
+        Environment = [
+          "RESTIC_CACHE_DIR=/var/cache/mail-backup"
+          "HOME=/var/cache/mail-backup"
+        ];
+
         StandardOutput = "journal";
         StandardError = "journal";
 
+        # Let OpenCloud rescan its storage after new chunks land there.
         ExecStopPost = "/run/current-system/sw/bin/systemctl restart opencloud.service";
       };
 
       script = ''
         set -eu
 
-        # Source mail directory (adjust to your mailDirectory setting)
-        MAIL_SOURCE="/var/vmail"
+        REPO="/var/lib/opencloud/storage/users/users/aeb91904-01ed-4b87-84e9-8a88a161fee5/Sonstiges/MailBackup.restic"
+        export RESTIC_REPOSITORY="$REPO"
+        export RESTIC_PASSWORD_FILE="${config.sops.secrets."mail_backup/restic_password".path}"
 
-        # Opencloud destination (adjust username as needed)
-        NC_DEST="/var/lib/opencloud/storage/users/users/aeb91904-01ed-4b87-84e9-8a88a161fee5/Sonstiges/Backup_Mails"
+        mkdir -p "$REPO"
+        if ! restic cat config >/dev/null 2>&1; then
+          restic init
+        fi
 
-        # Create destination if it doesn't exist
-        mkdir -p "$NC_DEST"
+        restic backup /var/vmail --tag mail --exclude=".Trash"
+        restic forget --keep-daily 14 --prune
 
-        # Backup with rsync
-        # -a: archive mode (preserves permissions, ownership, timestamps)
-        # -v: verbose
-        # --delete: remove files in destination that don't exist in source
-        # --stats: show transfer statistics
-        ${pkgs.rsync}/bin/rsync \
-        -av \
-        --delete \
-        --stats \
-        --exclude=".Trash" \
-        "$MAIL_SOURCE/" "$NC_DEST/"
-
-        # Fix ownership for Opencloud (adjust user based on your install)
-        chown -R opencloud:opencloud "$NC_DEST"
+        # The repo sits in OpenCloud-owned storage; hand ownership back.
+        chown -R opencloud:opencloud "$REPO"
 
         echo "Mail backup completed successfully"
       '';
