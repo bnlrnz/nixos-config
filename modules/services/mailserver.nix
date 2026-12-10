@@ -469,6 +469,9 @@ in
         User = "root";
 
         ProtectSystem = "strict";
+        # restic uploads via temp packs in $TMPDIR; /tmp is read-only
+        # under ProtectSystem=strict without a private tmp mount.
+        PrivateTmp = true;
         ReadWritePaths = [
           "/var/vmail"
           "/var/cache/mail-backup"
