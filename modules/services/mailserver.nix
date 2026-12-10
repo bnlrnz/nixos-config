@@ -370,8 +370,9 @@ in
   # Dedicated user for the webmail PHP pool, so webmail code/data never
   # runs with the caddy identity (which also holds every TLS private key
   # and serves the Grav site). Caddy only needs group access to the
-  # PHP-FPM socket (see the pool's listen.group below). The `z` tmpfiles
-  # line recursively re-owns the existing data tree on first switch.
+  # PHP-FPM socket (see the pool's listen.group below). Ownership of the
+  # whole data tree is enforced by the activation script below (a tmpfiles
+  # `z` line proved unreliable for the pre-existing tree).
   users.users.snappymail = {
     isSystemUser = true;
     group = "snappymail";
@@ -380,7 +381,6 @@ in
 
   systemd.tmpfiles.rules = [
     "d ${snappymail_webroot} 0750 snappymail snappymail - -"
-    "z ${snappymail_webroot} 0750 snappymail snappymail - -"
     "d /var/cache/mail-backup 0700 root root - -"
   ];
 
@@ -395,6 +395,14 @@ in
     changed=0
 
     ${pkgs.coreutils}/bin/install -d -o snappymail -g snappymail -m 0750 "$cfgDir" "$cacheDir"
+
+    # The data tree predates the dedicated snappymail user; subdirs like
+    # _data_/_default_/domains|plugins|storage were still caddy-owned
+    # (0700), which made SnappyMail fatal with an empty HTTP 500. Re-own
+    # the whole tree on every activation.
+    if [ -d "${snappymail_webroot}" ]; then
+      ${pkgs.coreutils}/bin/chown -R snappymail:snappymail "${snappymail_webroot}"
+    fi
 
     if [ ! -f "$cfg" ]; then
       printf '%s\n' '[webmail]' 'theme = "Dracula@custom"' > "$cfg"
@@ -430,6 +438,11 @@ in
       "listen.owner" = "snappymail";
       "listen.group" = "caddy";
       "listen.mode" = "0660";
+      # Send PHP errors to the journal (parity with the Grav pool);
+      # without this, worker fatals vanish and webmail just shows a 500.
+      "php_admin_value[error_log]" = "stderr";
+      "php_admin_flag[log_errors]" = true;
+      "catch_workers_output" = true;
     };
   };
 

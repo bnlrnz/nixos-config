@@ -259,13 +259,17 @@
     enable = true;
     maxretry = 5;
     jails = {
+      # journalmatch takes journal *fields*, not journalctl's `-u`
+      # shorthand -- `-u` made fail2ban crash with "Invalid match".
+      # (The dovecot unit is dovecot.service, not dovecot2.service;
+      # postfix logs split across postfix.service and postfix@-.service.)
       postfix.settings = {
         filter = "postfix";
-        journalmatch = "-u postfix.service";
+        journalmatch = "_SYSTEMD_UNIT=postfix.service _SYSTEMD_UNIT=postfix@-.service";
       };
       dovecot.settings = {
         filter = "dovecot[mode=aggressive]";
-        journalmatch = "-u dovecot2.service";
+        journalmatch = "_SYSTEMD_UNIT=dovecot.service";
         maxretry = 5;
       };
     };
