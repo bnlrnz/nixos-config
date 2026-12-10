@@ -183,6 +183,39 @@ a recipient of the file. Check that the host's `age1pq…` key is in the matchin
 `.sops.yaml` rule, then run `sops updatekeys --yes secrets/<host>.yaml` from
 `nix`.
 
+## Mail backup (nix-vps)
+
+The mailspool (`/var/vmail`) is backed up nightly (02:34 Europe/Berlin,
+`mail-to-opencloud-backup.timer`) with restic by
+`modules/services/mailserver.nix`. The repository lives inside the
+OpenCloud user storage on the same host:
+
+```text
+/var/lib/opencloud/storage/users/users/aeb91904-01ed-4b87-84e9-8a88a161fee5/Sonstiges/MailBackup.restic
+```
+
+In the web UI that is **Files → Sonstiges → MailBackup.restic**: encrypted
+chunks (`config`, `data/`, `index/`, `keys/`, `snapshots/`), not browsable
+mail. Retention: last 14 daily snapshots (`restic forget --keep-daily 14
+--prune` runs after each backup). Note this protects against
+deletion/corruption on the host, not host loss — for real durability point
+the repository at an off-host target.
+
+The repository password is the sops secret `mail_backup/restic_password`
+in `secrets/nix-vps.yaml` (runtime path:
+`/run/secrets/mail_backup/restic_password`). Losing it means the backup is
+unrecoverable; it is also recoverable from the admin age key via sops.
+
+Verify and restore (on nix-vps, as root):
+
+```bash
+export RESTIC_REPOSITORY=/var/lib/opencloud/storage/users/users/aeb91904-01ed-4b87-84e9-8a88a161fee5/Sonstiges/MailBackup.restic
+export RESTIC_PASSWORD_FILE=/run/secrets/mail_backup/restic_password
+
+restic snapshots                       # verify a backup exists
+restic restore <snapshot-id> --target /var/restore-mail
+```
+
 ## Flake inputs
 
 - `nixpkgs` — `nixos-26.11`
