@@ -79,15 +79,6 @@ in
           python = "${statsPython}/bin/python3";
           timeout = 1800;
         }
-        {
-          name = "3GPP participation";
-          kind = "gpp_stats";
-          repo = "/var/lib/3gpp-hub/analytics/3gpp_stats_countries";
-          database = "/var/lib/3gpp-hub/analytics/3gpp_stats_countries/db/3gpp.sqlite";
-          outputDir = "/var/lib/3gpp-hub/analytics/3gpp_stats_countries/out";
-          python = "${statsPython}/bin/python3";
-          timeout = 1800;
-        }
       ];
     };
 
@@ -211,9 +202,6 @@ in
         ${pkgs.rsync}/bin/rsync -a --delete \
           --include='*/' --include='*.png' --include='*.gif' --include='*.txt' --exclude='*' \
           /home/ben/analytics-src/3gpp_stats/ /var/lib/3gpp-hub/analytics/3gpp_stats-output/
-      fi
-      if [ -d /home/ben/analytics-src/3gpp_stats_countries ]; then
-        ${pkgs.rsync}/bin/rsync -a --delete /home/ben/analytics-src/3gpp_stats_countries/ /var/lib/3gpp-hub/analytics/3gpp_stats_countries/
       fi
       chown -R 3gpp-hub:3gpp-hub /var/lib/3gpp-hub/analytics
     '';
