@@ -69,6 +69,12 @@ in
         xmlconfig-flags = "0";
       };
       vpn-secrets = {
+        # openconnect keys the accepted gateway certificate by the numeric
+        # address it connected to, so pin it for each gateway address.
+        "certificate:207.89.107.2:4431" =
+          "pin-sha256:uqrIE1lFD0L4iSDjvTlcnPzZ0VJzrZ2jeffMbi4a5UQ=";
+        "certificate:91.137.126.52:4431" =
+          "pin-sha256:uqrIE1lFD0L4iSDjvTlcnPzZ0VJzrZ2jeffMbi4a5UQ=";
         "certificate:\\5b64:ff9b::cf59:6b02\\5d:4431" =
           "pin-sha256:uqrIE1lFD0L4iSDjvTlcnPzZ0VJzrZ2jeffMbi4a5UQ=";
         "form:_login:username" = "belo";
