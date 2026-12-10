@@ -13,7 +13,8 @@ let
   };
 in
 {
-  networking.nameservers = [ "10.50.1.1" ];
+  # No global 10.50.1.1 nameserver: it is only reachable via the VPN, so it
+  # is declared on the VPN profile below (split DNS for *.temislab.de).
   # NFS mounts and Fortinet VPN are client-side only: outbound connections
   # plus conntrack replies suffice; no inbound ports need to be opened.
 
@@ -42,6 +43,14 @@ in
       ipv4 = {
         method = "auto";
         never-default = "true";
+        # Split DNS via tun0: only *.temislab.de goes to the Temis resolver;
+        # all other names keep using the host's global nameservers. The
+        # gateway pushes 10.50.1.1/~temislab.de too, but the openconnect
+        # plugin drops the routing domain ("not yet implemented"), leaving
+        # tun0 without a DNS scope in resolved — so declare it statically.
+        dns = "10.50.1.1";
+        dns-search = "~temislab.de";
+        routed-dns = "yes";
       };
       ipv6 = {
         addr-gen-mode = "stable-privacy";
