@@ -36,7 +36,6 @@ in
       connection = {
         autoconnect = "false";
         id = "TEMIS VPN";
-        permissions = "user:belo:;";
         type = "vpn";
         uuid = "060dd53b-2787-4487-81d3-d2d2f119cef2";
       };
