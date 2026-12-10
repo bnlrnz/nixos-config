@@ -172,11 +172,13 @@
   networking.useNetworkd = true;
   services.resolved = {
     enable = true;
-    dnssec = "allow-downgrade";
-    fallbackDns = [
-      "1.1.1.1#cloudflare-dns.com"
-      "9.9.9.9#dns.quad9.net"
-    ];
+    settings.Resolve = {
+      DNSSEC = "allow-downgrade";
+      FallbackDNS = [
+        "1.1.1.1#cloudflare-dns.com"
+        "9.9.9.9#dns.quad9.net"
+      ];
+    };
   };
 
   # Set your time zone.
