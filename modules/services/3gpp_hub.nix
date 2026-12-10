@@ -5,11 +5,24 @@
   ...
 }:
 let
-  processor =
-    inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  processor = inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  statsPython = pkgs.python313.withPackages (ps: with ps; [
+    pandas
+    matplotlib
+    openpyxl
+    pillow
+    requests
+    numpy
+    pyyaml
+    ipdb
+    keyring
+  ]);
 in
 {
   imports = [ inputs.hub.nixosModules.default ];
+
+  # The hub reads the Spec Butler title catalog, which is group-readable only.
+  users.users."3gpp-hub".extraGroups = [ "spec-butler" ];
 
   services."3gpp-hub" = {
     enable = true;
@@ -19,19 +32,64 @@ in
       {
         name = "Spec Butler";
         url = "https://butler.b3lo.de";
+        healthUrl = "http://127.0.0.1:8090/healthz";
+        statusUrl = "http://127.0.0.1:8090/api/status";
+        category = "Specifications";
         description = "Search the 3GPP specification PDF archive";
       }
       {
         name = "SCAS Browser";
         url = "https://scas.b3lo.de";
+        healthUrl = "https://scas.b3lo.de/healthz";
+        statusUrl = "https://scas.b3lo.de/api/status";
+        category = "SCAS";
         description = "Browse SCAS test cases and compare editions";
       }
       {
         name = "SA3 Document Manager";
         url = "https://sa3.b3lo.de";
+        healthUrl = "https://sa3.b3lo.de/health";
+        statusUrl = "https://sa3.b3lo.de/api/status";
+        category = "Meetings";
         description = "Filter meeting documents and build contribution tables";
       }
     ];
+
+    inventory = {
+      specArchive = "/var/lib/spec-butler/static";
+      specCatalog = "/var/lib/spec-butler/data/spec_titles.json";
+      specExpected = "${inputs.spec-downloader}/doc_list.txt";
+      scasExpected = "${inputs.spec-downloader}/scas_list.txt";
+    };
+
+    auth = {
+      operatorTokenFile = "/var/lib/3gpp-hub/operator-token";
+      cookieSecure = true;
+    };
+
+    analytics = {
+      enable = true;
+      tools = [
+        {
+          name = "SA3 contributions";
+          kind = "sa3_stats";
+          repo = "/var/lib/3gpp-hub/analytics/3gpp_stats";
+          dataDir = "/var/lib/3gpp-hub/analytics/3gpp_stats";
+          outputDir = "/var/lib/3gpp-hub/analytics/3gpp_stats-output";
+          python = "${statsPython}/bin/python3";
+          timeout = 1800;
+        }
+        {
+          name = "3GPP participation";
+          kind = "gpp_stats";
+          repo = "/var/lib/3gpp-hub/analytics/3gpp_stats_countries";
+          database = "/var/lib/3gpp-hub/analytics/3gpp_stats_countries/db/3gpp.sqlite";
+          outputDir = "/var/lib/3gpp-hub/analytics/3gpp_stats_countries/out";
+          python = "${statsPython}/bin/python3";
+          timeout = 1800;
+        }
+      ];
+    };
 
     # The SCAS pipeline needs the downloader, the doc processor, LibreOffice,
     # pandoc, and python3 for the processor's text_extr.py subprocess.
@@ -39,6 +97,7 @@ in
       pkgs.pandoc
       pkgs.libreoffice
       pkgs.python3
+      statsPython
     ];
 
     jobs.scas_update = {
@@ -49,6 +108,51 @@ in
       scas_list = "${inputs.spec-downloader}/scas_list.txt";
       processor = "${processor}/share/scas-doc-processor/zip2database.py";
       timeout = 7200;
+    };
+
+    actions.scas_update = {
+      label = "Rebuild SCAS database";
+      description = "Download changed SCAS documents and rebuild the canonical database";
+      type = "job";
+      job = "scas_update";
+      confirm = true;
+      timeout = 7200;
+    };
+
+    actions.butler_refresh = {
+      label = "Refresh Spec Butler catalog";
+      description = "Regenerate the specification title catalog from 3GPP";
+      type = "command";
+      command = [
+        "${pkgs.python3}/bin/python3"
+        "${inputs.spec-butler}/scripts/update_spec_titles.py"
+        "--static"
+        "/var/lib/spec-butler/static"
+        "--output"
+        "/var/lib/spec-butler/data/spec_titles.json"
+        "--all-series"
+      ];
+      timeout = 1800;
+      confirm = true;
+    };
+
+    actions.butler_fetch = {
+      label = "Fetch Spec Butler documents";
+      description = "Download the latest versions from the curated doc_list into Spec Butler";
+      type = "command";
+      command = [
+        "${pkgs.python3}/bin/python3"
+        "${inputs.spec-downloader}/spec_downloader.py"
+        "-l"
+        "${inputs.spec-downloader}/doc_list.txt"
+        "--latest"
+        "--pdf"
+        "--purge"
+        "-o"
+        "/var/lib/spec-butler/static"
+      ];
+      timeout = 7200;
+      confirm = true;
     };
 
     daily.enable = true;
@@ -66,10 +170,61 @@ in
     };
   };
 
+  # Generate the operator token once. Read it with:
+  #   sudo cat /var/lib/3gpp-hub/operator-token
+  system.activationScripts.hubOperatorToken = {
+    deps = [ "users" ];
+    text = ''
+      install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub
+      if [ ! -s /var/lib/3gpp-hub/operator-token ]; then
+        (umask 077; ${pkgs.openssl}/bin/openssl rand -hex 32 > /var/lib/3gpp-hub/operator-token)
+        chown 3gpp-hub:3gpp-hub /var/lib/3gpp-hub/operator-token
+        chmod 0400 /var/lib/3gpp-hub/operator-token
+      fi
+    '';
+  };
+
+  # Allow the hub user (member of spec-butler) to replace the title catalog
+  # and fetch new PDFs into the butler archive.
+  system.activationScripts.specButlerDataGroupWrite = {
+    deps = [ "users" ];
+    text = ''
+      if [ -d /var/lib/spec-butler/data ]; then
+        chgrp spec-butler /var/lib/spec-butler/data
+        chmod 0770 /var/lib/spec-butler/data
+      fi
+      if [ -d /var/lib/spec-butler/static ]; then
+        chgrp spec-butler /var/lib/spec-butler/static
+        chmod 0770 /var/lib/spec-butler/static
+      fi
+    '';
+  };
+
+  # Seed the analytics toolchains from /home/ben/analytics-src on activation.
+  system.activationScripts.hubAnalyticsData = {
+    deps = [ "users" ];
+    text = ''
+      install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub/analytics
+      if [ -d /home/ben/analytics-src/3gpp_stats ]; then
+        ${pkgs.rsync}/bin/rsync -a --delete /home/ben/analytics-src/3gpp_stats/ /var/lib/3gpp-hub/analytics/3gpp_stats/
+        install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub/analytics/3gpp_stats-output
+        ${pkgs.rsync}/bin/rsync -a --delete \
+          --include='*/' --include='*.png' --include='*.gif' --include='*.txt' --exclude='*' \
+          /home/ben/analytics-src/3gpp_stats/ /var/lib/3gpp-hub/analytics/3gpp_stats-output/
+      fi
+      if [ -d /home/ben/analytics-src/3gpp_stats_countries ]; then
+        ${pkgs.rsync}/bin/rsync -a --delete /home/ben/analytics-src/3gpp_stats_countries/ /var/lib/3gpp-hub/analytics/3gpp_stats_countries/
+      fi
+      chown -R 3gpp-hub:3gpp-hub /var/lib/3gpp-hub/analytics
+    '';
+  };
+
   services.caddy.virtualHosts."hub.b3lo.de".extraConfig = ''
     header / {
-      Strict-Transport-Security "max-age=31536000;"
+      Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-XSS-Protection "1; mode=block"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
     }
