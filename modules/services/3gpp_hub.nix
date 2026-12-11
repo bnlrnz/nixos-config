@@ -197,14 +197,6 @@ in
         --exclude=/cache/ --exclude=/db/ --exclude='/*.xlsx' --exclude=/.git/ \
         ${statsSrc}/ $dest/
       install -d -m 0750 -o 3gpp-hub -g 3gpp-hub /var/lib/3gpp-hub/analytics/3gpp_stats-output
-      # One-time migration: seed data-plane files from the legacy
-      # hand-synced checkout where they are still missing in $dest.
-      legacy=/home/ben/analytics-src/3gpp_stats
-      if [ -d $legacy ]; then
-        ${pkgs.rsync}/bin/rsync -a --ignore-existing $legacy/*.xlsx $dest/ || true
-        [ -d $legacy/cache ] && ${pkgs.rsync}/bin/rsync -a --ignore-existing $legacy/cache/ $dest/cache/ || true
-        [ -d $legacy/db ] && ${pkgs.rsync}/bin/rsync -a --ignore-existing $legacy/db/ $dest/db/ || true
-      fi
       chown -R 3gpp-hub:3gpp-hub /var/lib/3gpp-hub/analytics
     '';
   };
