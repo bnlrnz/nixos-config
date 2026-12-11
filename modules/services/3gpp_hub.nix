@@ -223,7 +223,8 @@ in
       WorkingDirectory = "/var/lib/3gpp-hub/analytics/3gpp_stats";
       EnvironmentFile = config.sops.secrets."gppstats_portal".path;
       TimeoutStartSec = "2h";
-      ExecStart = "${pkgs.bash}/bin/bash -c '${statsPython}/bin/python3 -m gpp_stats fetch meetings --raw cache --end \"$(date +%F)\" && ${statsPython}/bin/python3 -m gpp_stats fetch participants --raw cache && ${statsPython}/bin/python3 -m gpp_stats ingest --raw cache --db db/3gpp.sqlite'";
+      # %%F: systemd would otherwise eat %F as a unit specifier.
+      ExecStart = "${pkgs.bash}/bin/bash -c '${statsPython}/bin/python3 -m gpp_stats fetch meetings --raw cache --end \"$(date +%%F)\" && ${statsPython}/bin/python3 -m gpp_stats fetch participants --raw cache && ${statsPython}/bin/python3 -m gpp_stats ingest --raw cache --db db/3gpp.sqlite'";
     };
   };
 
