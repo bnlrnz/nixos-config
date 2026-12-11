@@ -179,6 +179,9 @@
     settings.forward-zone = [
       {
         name = ".";
+        # Required: @853#name alone does not enable TLS, Unbound would
+        # otherwise send plaintext queries to the TLS port and time out.
+        forward-tls-upstream = true;
         forward-addr = [
           "1.1.1.1@853#cloudflare-dns.com"
           "1.0.0.1@853#cloudflare-dns.com"
