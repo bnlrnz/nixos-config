@@ -157,28 +157,36 @@
 
   networking.hostName = "nix-vps"; # Define your hostname.
 
-  # Headless server: declarative networkd + resolved instead of
-  # NetworkManager. ens18 gets DHCP (see hardware-configuration.nix
-  # networking.useDHCP). DNSSEC: resolved validates when the upstream
-  # supports it (allow-downgrade), with encrypted fallbacks so a provider
-  # resolver that rewrites/filters queries cannot silently downgrade the
-  # mailserver's DNSSEC/DANE checks. NB: the mailserver module warns that
-  # NixOS disables resolved DNSSEC by default; setting it explicitly here
-  # is the override that warning asks about.
+  # Headless server: declarative networkd instead of NetworkManager.
+  # ens18 gets DHCP (see hardware-configuration.nix
+  # networking.useDHCP).
   networking.networkmanager.enable = false;
-  # The mailserver's dnsResolver assertion does not recognize resolved
-  # (even with DNSSEC explicitly enabled below), so opt out deliberately.
-  mailserver.assertions.dnsResolver = false;
   networking.useNetworkd = true;
-  services.resolved = {
+
+  # Full recursive, DNSSEC-validating resolver for the mailserver's
+  # DNSSEC/DANE checks. Unbound listens on 127.0.0.1:53 and the unbound
+  # module sets resolvconf.useLocalResolver, so /etc/resolv.conf points
+  # at 127.0.0.1. This also satisfies the mailserver dnsResolver
+  # assertion. networkd defaults to services.resolved.enable, so
+  # disable it explicitly (a plain false beats that mkDefault).
+  services.resolved.enable = false;
+
+  # Forward over DNS-over-TLS so a provider resolver that rewrites or
+  # filters queries cannot downgrade anything; DNSSEC is still
+  # validated locally by Unbound against the root trust anchor.
+  services.unbound = {
     enable = true;
-    settings.Resolve = {
-      DNSSEC = "allow-downgrade";
-      FallbackDNS = [
-        "1.1.1.1#cloudflare-dns.com"
-        "9.9.9.9#dns.quad9.net"
-      ];
-    };
+    settings.forward-zone = [
+      {
+        name = ".";
+        forward-addr = [
+          "1.1.1.1@853#cloudflare-dns.com"
+          "1.0.0.1@853#cloudflare-dns.com"
+          "9.9.9.9@853#dns.quad9.net"
+          "149.112.112.112@853#dns.quad9.net"
+        ];
+      }
+    ];
   };
 
   # Set your time zone.
