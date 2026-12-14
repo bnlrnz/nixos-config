@@ -62,7 +62,11 @@ in
         autoconnect-flags = "0";
         certsigs-flags = "0";
         cookie-flags = "2";
-        disable_udp = "no";
+        # No DTLS: on some paths (VirtualBox NAT on nix-test, carrier-grade
+        # NAT on cellular) UDP to the gateway dies silently. The tunnel then
+        # comes up over TLS, shows as connected, and drops on the first real
+        # traffic once data switches to DTLS. TLS-only is robust everywhere.
+        disable_udp = "yes";
         enable_csd_trojan = "no";
         gateway = "vpn.temislab.de:4431";
         gateway-flags = "2";
