@@ -76,7 +76,12 @@
   networking.hostName = "nix-test"; # Define your hostname.
   networking.networkmanager.enable = true;
   networking.networkmanager.wifi.powersave = false;
+  # The TEMIS resolver is only reachable through the VPN. Unlike the other
+  # hosts, the VPN profile's split DNS alone does not make *.temislab.de
+  # resolve on nix-test, so keep 10.50.1.1 in the global resolver list (the
+  # logic the legacy temis.nix used) as well.
   networking.nameservers = [
+    "10.50.1.1"
     "1.1.1.1"
     "9.9.9.9"
     "8.8.8.8"
