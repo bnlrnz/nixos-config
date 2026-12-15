@@ -240,6 +240,7 @@
     wget
     snappymail
     yazi
+    opencode
   ];
 
   # Enable the OpenSSH daemon. Public on :22, but strictly key-only:

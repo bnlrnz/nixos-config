@@ -31,6 +31,7 @@ in
         statusUrl = "http://127.0.0.1:8090/api/status";
         category = "Specifications";
         description = "Search the 3GPP specification PDF archive";
+        icon = "logos/spec-butler.svg";
       }
       {
         name = "SCAS Browser";
@@ -39,6 +40,7 @@ in
         statusUrl = "https://scas.b3lo.de/api/status";
         category = "SCAS";
         description = "Browse SCAS test cases and compare editions";
+        icon = "logos/scas-browser.svg";
       }
       {
         name = "SA3 Document Manager";
@@ -47,6 +49,7 @@ in
         statusUrl = "https://sa3.b3lo.de/api/status";
         category = "Meetings";
         description = "Filter meeting documents and build contribution tables";
+        icon = "logos/sa3-doc-manager.svg";
       }
     ];
 
@@ -143,6 +146,28 @@ in
       confirm = true;
     };
 
+    # butler_fetch/butler_refresh run as the hub user and write into the
+    # Spec Butler archive/catalog. The hub service runs with
+    # ProtectSystem="full", so anything outside ReadWritePaths is read-only:
+    # without these entries the downloader cannot even create its .part
+    # files in /var/lib/spec-butler/static.
+    extraReadWritePaths = [
+      "/var/lib/spec-butler/static"
+      "/var/lib/spec-butler/data"
+    ];
+
+    # Manual AIS report job (Run button, no schedule): downloads AIS N2
+    # and the Verzeichnisse snapshot into state/ais/, ingests AIS into the
+    # canonical SCAS DB and regenerates state/reports/latest.{md,json}
+    # for the /ais-report page. Verzeichnisse is only re-downloaded when
+    # missing (it defines the current review cycle's baseline).
+    aisReport = {
+      enable = true;
+      script = "${processor}/share/scas-doc-processor/ais_report_update.py";
+      python = "${inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.pythonEnv}/bin/python3";
+      timeout = 900;
+    };
+
     daily.enable = true;
 
     notify = {
@@ -172,18 +197,39 @@ in
     '';
   };
 
+  # `users.users."3gpp-hub".extraGroups` above only changes /etc/group.
+  # The hub unit sets User= and Group= explicitly, in which case systemd
+  # does not reliably initialize supplementary groups from /etc/group
+  # (upstream systemd#33654), so grant the group explicitly here. This
+  # lets the hub process traverse/write the group-writable Spec Butler
+  # dirs (and read the group-readable catalog).
+  systemd.services."3gpp-hub".serviceConfig.SupplementaryGroups = [ "spec-butler" ];
+  systemd.services."3gpp-hub-daily".serviceConfig.SupplementaryGroups = [ "spec-butler" ];
+
   # Allow the hub user (member of spec-butler) to replace the title catalog
-  # and fetch new PDFs into the butler archive.
+  # and fetch new PDFs into the butler archive. Setgid (2770) so files the
+  # hub creates inherit the spec-butler group and stay readable by the
+  # Spec Butler service user.
+  # The activation script alone is not durable: the spec-butler module's
+  # tmpfiles `d` rules recreate/re-chmod these dirs to 0755/0750 at boot,
+  # which would leave the group without write access again. The `z` rules
+  # below re-apply group+mode after the `d` rules on every tmpfiles run
+  # (z adjusts existing dirs; it wins over the upstream d rules).
+  systemd.tmpfiles.rules = [
+    "z /var/lib/spec-butler/data 2770 spec-butler spec-butler -"
+    "z /var/lib/spec-butler/static 2770 spec-butler spec-butler -"
+  ];
+
   system.activationScripts.specButlerDataGroupWrite = {
     deps = [ "users" ];
     text = ''
       if [ -d /var/lib/spec-butler/data ]; then
         chgrp spec-butler /var/lib/spec-butler/data
-        chmod 0770 /var/lib/spec-butler/data
+        chmod 2770 /var/lib/spec-butler/data
       fi
       if [ -d /var/lib/spec-butler/static ]; then
         chgrp spec-butler /var/lib/spec-butler/static
-        chmod 0770 /var/lib/spec-butler/static
+        chmod 2770 /var/lib/spec-butler/static
       fi
     '';
   };
