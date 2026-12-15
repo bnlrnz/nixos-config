@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797338661,
-        "narHash": "sha256-F7CP4bJr29v7+lSakUCEGjATN65npEPy/VFCuP+Fhho=",
+        "lastModified": 1797349799,
+        "narHash": "sha256-Fq7uIG0MMU87+sYRi27Xq+a83QGA+i6p1DD3Togqlf8=",
         "owner": "bnlrnz",
         "repo": "3gpp_hub",
-        "rev": "04a136fd877b006477b99ad26d16e5d55b42a0e2",
+        "rev": "d74760e6fec10cce7c848c11620a2322bdb2c292",
         "type": "github"
       },
       "original": {
@@ -310,11 +310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797338165,
-        "narHash": "sha256-E7bWb88YJefEOwELLfeZSBpWPHY1YH5a5vvGl4u2Anw=",
+        "lastModified": 1797349796,
+        "narHash": "sha256-IyZJPK11hSJqCGZTAIlB6LIy3/kyueZhOk2vLOIa+yw=",
         "owner": "bnlrnz",
         "repo": "3gpp_stats",
-        "rev": "785b7254c99f8559020aa678d394f05106d94f94",
+        "rev": "fd634b2d856b5454756dea9c8aa6f1e6755476f5",
         "type": "github"
       },
       "original": {
