@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797318447,
-        "narHash": "sha256-MnvmS5YVCm1qmllawTFiHtIagKsGxICop46KswTGLq8=",
+        "lastModified": 1797327133,
+        "narHash": "sha256-lAGB8Lsz1gRVRnu0jT7lWSDFW6MWOD+2p+tc0rFqN2U=",
         "owner": "bnlrnz",
         "repo": "3gpp_hub",
-        "rev": "180da0a15e8ef46f8dfac0ce6f3459399b0f84cc",
+        "rev": "848295e303b5ad82059ee6508072f9b86ef118a6",
         "type": "github"
       },
       "original": {
@@ -213,11 +213,11 @@
     "scas_browser": {
       "flake": false,
       "locked": {
-        "lastModified": 1797322844,
-        "narHash": "sha256-Y9CjrCgV2nZjmGqR8ZCaywi1q2HQ6tKvD5B4ZHHgDwQ=",
+        "lastModified": 1797327122,
+        "narHash": "sha256-TqoH1/vI9RhQWdkBP+0Vnk4RIfBwSNIA08dujh+BxHg=",
         "owner": "bnlrnz",
         "repo": "scas_browser",
-        "rev": "0b1a1bf75b7af94317bbfce2a651918f9986df05",
+        "rev": "0e0914038954ccf02d3e9fe1e20eaeb79d835238",
         "type": "github"
       },
       "original": {
@@ -310,11 +310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797093771,
-        "narHash": "sha256-KawuDr7gpmd7EVABCpB+DqXJbzpwCigibSMLWA3GUVA=",
+        "lastModified": 1797326143,
+        "narHash": "sha256-77hUodBkufNJeIvgZs6z7HMEfpAiB/SctFx92iDBRN8=",
         "owner": "bnlrnz",
         "repo": "3gpp_stats",
-        "rev": "ba3df7ca2dc9400a1e3432efe4257a3ca1b71b7f",
+        "rev": "553a1d3856cb2d0b5493a95bc94fd9381ef5d2bc",
         "type": "github"
       },
       "original": {
