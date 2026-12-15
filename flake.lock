@@ -310,11 +310,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797326143,
-        "narHash": "sha256-77hUodBkufNJeIvgZs6z7HMEfpAiB/SctFx92iDBRN8=",
+        "lastModified": 1797333349,
+        "narHash": "sha256-5OfptCXuTpuAZN8t6Z4tTudPY+rKF8t8MNtyk3ndOcs=",
         "owner": "bnlrnz",
         "repo": "3gpp_stats",
-        "rev": "553a1d3856cb2d0b5493a95bc94fd9381ef5d2bc",
+        "rev": "b7a171f4c00d4e8d659a7cdfb33fea6159a6f6c3",
         "type": "github"
       },
       "original": {
