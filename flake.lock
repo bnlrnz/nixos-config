@@ -213,11 +213,11 @@
     "scas_browser": {
       "flake": false,
       "locked": {
-        "lastModified": 1797316952,
-        "narHash": "sha256-YXK1vjyjLD/H3yXHXckZVyP9Lp3ldVG4oDHrBLu+P4w=",
+        "lastModified": 1797322844,
+        "narHash": "sha256-Y9CjrCgV2nZjmGqR8ZCaywi1q2HQ6tKvD5B4ZHHgDwQ=",
         "owner": "bnlrnz",
         "repo": "scas_browser",
-        "rev": "0c5b3c361da8122c9a1591e88c503fbc18301831",
+        "rev": "0b1a1bf75b7af94317bbfce2a651918f9986df05",
         "type": "github"
       },
       "original": {
