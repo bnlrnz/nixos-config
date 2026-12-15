@@ -254,11 +254,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797002935,
-        "narHash": "sha256-Eg+L+nsiQmddtlU01H9VUXpRoQZwW2/4CFV9Y1ZE5Ko=",
+        "lastModified": 1797327280,
+        "narHash": "sha256-CxQ5ZqRwyoihR2n1TENkJW6jZ5ZzJb3aXAAkn5UmE3c=",
         "owner": "bnlrnz",
         "repo": "3gpp_spec_butler",
-        "rev": "d002a612944a9391cd229970b9b0ed1eb5b0cae4",
+        "rev": "424f41eb58ef5f03c1aef07374549c317a93760e",
         "type": "github"
       },
       "original": {
