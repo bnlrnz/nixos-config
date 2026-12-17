@@ -177,11 +177,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797408754,
-        "narHash": "sha256-fx3GOShHLFhESaJJdHeP5sVu6kQ9ygU8nGwZMceJWw4=",
+        "lastModified": 1797508542,
+        "narHash": "sha256-+6gsxVeZAuJKOprie03VpKIsgmfeF4ip6l0WwB0YTiU=",
         "owner": "bnlrnz",
         "repo": "sa3_document_manager",
-        "rev": "edbb16a8d1f036f5bcea53e846193f832d70c8fd",
+        "rev": "d64cd90a1e65c04cb1ef86c616446ff0b3f1805c",
         "type": "github"
       },
       "original": {
