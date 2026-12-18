@@ -6,6 +6,8 @@
 }:
 let
   processor = inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # pymupdf-capable interpreter for the ETSI ingest and AIS report scripts.
+  processorPython = inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.pythonEnv;
   # 3gpp_stats is a flake input: packages.default is its runtime Python
   # environment, packages.stats is the source package (share/3gpp-stats).
   statsPython = inputs.stats.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -98,6 +100,8 @@ in
       downloader = "${inputs.spec-downloader}/spec_downloader.py";
       scas_list = "${inputs.spec-downloader}/scas_list.txt";
       processor = "${processor}/share/scas-doc-processor/zip2database.py";
+      etsi_ingest = "${processor}/share/scas-doc-processor/etsi_ingest.py";
+      etsi_python = "${processorPython}/bin/python3";
       timeout = 7200;
     };
 
@@ -164,7 +168,7 @@ in
     aisReport = {
       enable = true;
       script = "${processor}/share/scas-doc-processor/ais_report_update.py";
-      python = "${inputs.scas-doc-processor.packages.${pkgs.stdenv.hostPlatform.system}.pythonEnv}/bin/python3";
+      python = "${processorPython}/bin/python3";
       timeout = 900;
     };
 
