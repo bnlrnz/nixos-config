@@ -270,11 +270,11 @@
     "spec-downloader": {
       "flake": false,
       "locked": {
-        "lastModified": 1796656251,
-        "narHash": "sha256-yLSFmDqVTVrVA2PQCSSjCqBh5COC+pPh5GYp5UAow/w=",
+        "lastModified": 1797579541,
+        "narHash": "sha256-zV9nIGYPMW31L9oudb6OJkbp1Pgzf2LlieRpeieX044=",
         "owner": "bnlrnz",
         "repo": "3GPP_Spec_Downloader",
-        "rev": "f5c5533616c579659c29ffaa342c22a116cf8b0f",
+        "rev": "1c68cbaa4e6d5d5843ee7a6284632fe0e36d22e4",
         "type": "github"
       },
       "original": {
