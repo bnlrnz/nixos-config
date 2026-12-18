@@ -204,6 +204,9 @@
 
   programs.fish.enable = true;
 
+  # Hermes Agent's managed Python/Node runtimes are generic glibc binaries.
+  programs.nix-ld.enable = true;
+
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.ben = {
     isNormalUser = true;
