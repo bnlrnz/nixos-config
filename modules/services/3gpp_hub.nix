@@ -49,7 +49,6 @@ in
         category = "SCAS";
         description = "Browse SCAS test cases and compare editions";
         icon = "logos/scas-browser.svg";
-        public = true;
       }
       {
         name = "SA3 Document Manager";
@@ -59,7 +58,6 @@ in
         category = "Meetings";
         description = "Filter meeting documents and build contribution tables";
         icon = "logos/sa3-doc-manager.svg";
-        public = true;
       }
     ];
 
