@@ -64,11 +64,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797601424,
-        "narHash": "sha256-u6FRAeIECXrtkKxdNv9var02zcvqIqrT3ZTYc5X/YGA=",
+        "lastModified": 1797581402,
+        "narHash": "sha256-ieAQXzoF7fG5zrvN54064MvCmFK72pEhYwlevUbqVQA=",
         "owner": "bnlrnz",
         "repo": "3gpp_hub",
-        "rev": "bd752f4aba9465f25a515a07467a74c8b7bd2715",
+        "rev": "32d918488a6cf77d5b039e3561d4cf31aa9b2502",
         "type": "github"
       },
       "original": {
