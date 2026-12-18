@@ -24,10 +24,6 @@ in
   services."3gpp-hub" = {
     enable = true;
     port = 8091;
-    # hub.b3lo.de is public: anonymous visitors get the reduced landing page,
-    # AIS report and explicitly published analytics images. The full hub and
-    # all mutations require the operator session (operatorTokenFile below).
-    access.public = true;
 
     apps = [
       {
@@ -38,8 +34,6 @@ in
         category = "Specifications";
         description = "Search the 3GPP specification PDF archive";
         icon = "logos/spec-butler.svg";
-        # Link only; Spec Butler's own HTTP Basic protection still applies.
-        public = true;
       }
       {
         name = "SCAS Browser";
@@ -278,6 +272,9 @@ in
         Permissions-Policy "camera=(), microphone=(), geolocation=()"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
+    }
+    basic_auth {
+      butler $2a$14$NUtA09hKyUAQQRgLwEd7werlrqB4jL/bwPAkco7YZGVI66uts0zkq
     }
     reverse_proxy http://127.0.0.1:8091
   '';
