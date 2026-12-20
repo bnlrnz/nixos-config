@@ -12,6 +12,7 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ./landing.nix
     ../../modules/common.nix
     ../../modules/sops.nix
   ];
@@ -64,9 +65,9 @@
       enable = true;
       allowedTCPPorts = [
         53 # adguard dns
-        80 # adguard
-        3000 # adguard
-        8123 # home assistant
+        80 # nginx landing page
+        3000 # adguard web ui via nginx
+        8123 # home assistant via nginx
       ];
       allowedUDPPorts = [
         53 # adguard dns
@@ -134,8 +135,10 @@
   # adguard home setup
   services.adguardhome = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false; # nginx proxies the web UI; DNS 53 is opened above
     allowDHCP = true;
+    # Listen on loopback only; nginx serves the web UI on :3000.
+    settings.http.address = "127.0.0.1:3001";
   };
 
   nixpkgs.config.permittedInsecurePackages = [
@@ -160,6 +163,13 @@
       # Includes dependencies for a basic setup
       # https://www.home-assistant.io/integrations/default_config/
       default_config = { };
+      # Listen on loopback only; nginx serves Home Assistant on :8123.
+      http = {
+        server_host = "127.0.0.1";
+        server_port = 8124;
+        use_x_forwarded_for = true;
+        trusted_proxies = [ "127.0.0.1" ];
+      };
     };
   };
 
