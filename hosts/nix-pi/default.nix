@@ -67,7 +67,7 @@
         53 # adguard dns
         80 # nginx landing page
         3000 # adguard web ui via nginx
-        8123 # home assistant via nginx
+        8124 # home assistant via nginx
       ];
       allowedUDPPorts = [
         53 # adguard dns
@@ -163,13 +163,8 @@
       # Includes dependencies for a basic setup
       # https://www.home-assistant.io/integrations/default_config/
       default_config = { };
-      # Listen on loopback only; nginx serves Home Assistant on :8123.
-      http = {
-        server_host = "127.0.0.1";
-        server_port = 8124;
-        use_x_forwarded_for = true;
-        trusted_proxies = [ "127.0.0.1" ];
-      };
+      # HTTP bind settings are managed by Home Assistant in .storage/http
+      # since 2026.12; nginx proxies the default :8123 on :8124.
     };
   };
 
