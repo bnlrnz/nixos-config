@@ -6,7 +6,10 @@
   #   :3000 AdGuard Home UI  -> 127.0.0.1:3001
   services.nginx = {
     enable = true;
-    recommendedProxySettings = true;
+    # Home Assistant rejects X-Forwarded-For unless trusted_proxies is set in
+    # its .storage/http, which YAML can no longer configure. Set the proxy
+    # headers per vhost and omit X-Forwarded-For for Home Assistant.
+    recommendedProxySettings = false;
 
     virtualHosts = {
       "landing" = {
@@ -35,6 +38,8 @@
           proxyWebsockets = true;
           extraConfig = ''
             proxy_buffering off;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-For "";
           '';
         };
       };
@@ -51,6 +56,12 @@
           proxyWebsockets = true;
           extraConfig = ''
             proxy_buffering off;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Server $hostname;
           '';
         };
       };
