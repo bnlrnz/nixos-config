@@ -197,11 +197,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797582369,
-        "narHash": "sha256-WcIudgIRkzAN/sjMViEC0HUG081PhvKERpPyT+HxqLQ=",
+        "lastModified": 1797837897,
+        "narHash": "sha256-6ycJGfIlozCWsou0edRcEn7mckZTX7zgxqXpgtVB2U4=",
         "owner": "bnlrnz",
         "repo": "scas_doc_processor",
-        "rev": "208839cf9d67abbf6957cb242f1c24fb61a67148",
+        "rev": "e88e9cb81ca0d4c07fc9b5b598a7acad5224ab2c",
         "type": "github"
       },
       "original": {
