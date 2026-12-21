@@ -142,7 +142,12 @@ in
         "${inputs.spec-downloader}/doc_list.txt"
         "--latest"
         "--pdf"
+        "--prefer-pdf"
         "--purge"
+        # One LibreOffice conversion at a time: each soffice.bin can use
+        # ~2 GB, and the default -j 4 triggered a global OOM on nix-vps.
+        "-j"
+        "1"
         "-o"
         "/var/lib/spec-butler/static"
       ];
@@ -209,6 +214,32 @@ in
   # dirs (and read the group-readable catalog).
   systemd.services."3gpp-hub".serviceConfig.SupplementaryGroups = [ "spec-butler" ];
   systemd.services."3gpp-hub-daily".serviceConfig.SupplementaryGroups = [ "spec-butler" ];
+
+  # Contain LibreOffice conversion memory inside the service cgroup. A huge
+  # DOCX (e.g. 23.502) can make one soffice.bin grow past the host's RAM;
+  # without these limits the kernel OOM-kills globally. With the limits the
+  # conversion fails locally, keeps the DOCX for download, and the rest of
+  # the hub keeps running.
+  systemd.services."3gpp-hub".serviceConfig = {
+    MemoryHigh = "2G";
+    MemoryMax = "3G";
+    MemorySwapMax = "1G";
+  };
+  systemd.services."3gpp-hub-daily".serviceConfig = {
+    MemoryHigh = "2G";
+    MemoryMax = "3G";
+    MemorySwapMax = "1G";
+  };
+  systemd.services."spec-butler".serviceConfig = {
+    MemoryHigh = "2G";
+    MemoryMax = "3G";
+    MemorySwapMax = "1G";
+  };
+  systemd.services."spec-butler-update".serviceConfig = {
+    MemoryHigh = "2G";
+    MemoryMax = "3G";
+    MemorySwapMax = "1G";
+  };
 
   # Allow the hub user (member of spec-butler) to replace the title catalog
   # and fetch new PDFs into the butler archive. Setgid (2770) so files the
