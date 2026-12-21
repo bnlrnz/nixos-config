@@ -143,6 +143,10 @@ in
         "--latest"
         "--pdf"
         "--purge"
+        # One LibreOffice conversion at a time: each soffice.bin can use
+        # ~2 GB, and the default -j 4 triggered a global OOM on nix-vps.
+        "-j"
+        "1"
         "-o"
         "/var/lib/spec-butler/static"
       ];
