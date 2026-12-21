@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nix-pi</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111318;
+        --panel: #1b1f27;
+        --panel-hover: #232936;
+        --border: #2e3545;
+        --text: #e6e9ef;
+        --muted: #9aa4b5;
+        --accent: #7aa2f7;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1.25rem;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: 100%;
+        max-width: 52rem;
+      }
+
+      h1 {
+        margin: 0 0 0.35rem;
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      p.subtitle {
+        margin: 0 0 2rem;
+        color: var(--muted);
+      }
+
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+        gap: 1rem;
+      }
+
+      a.tile {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 1.4rem;
+        border: 1px solid var(--border);
+        border-radius: 0.85rem;
+        background: var(--panel);
+        color: inherit;
+        text-decoration: none;
+        transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+      }
+
+      a.tile:hover,
+      a.tile:focus-visible {
+        background: var(--panel-hover);
+        border-color: var(--accent);
+        outline: none;
+        transform: translateY(-1px);
+      }
+
+      .tile-name {
+        font-size: 1.15rem;
+        font-weight: 600;
+      }
+
+      .tile-desc {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.4;
+      }
+
+      .tile-port {
+        margin-top: auto;
+        padding-top: 0.6rem;
+        color: var(--accent);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>nix-pi</h1>
+      <p class="subtitle">Services running on this host</p>
+
+      <div class="tiles">
+        <a class="tile" href="http://10.10.10.74:8124/" data-port="8124">
+          <span class="tile-name">Home Assistant</span>
+          <span class="tile-desc">Home automation dashboard and controls</span>
+          <span class="tile-port">:8124</span>
+        </a>
+
+        <a class="tile" href="http://10.10.10.74:3000/" data-port="3000">
+          <span class="tile-name">AdGuard Home</span>
+          <span class="tile-desc">Network-wide DNS ad blocking and query log</span>
+          <span class="tile-port">:3000</span>
+        </a>
+      </div>
+    </main>
+
+    <script>
+      // Keep links usable both from the LAN and over WireGuard, where the
+      // reachable address differs but the public ports stay the same.
+      for (const tile of document.querySelectorAll("a.tile[data-port]")) {
+        tile.href = `${location.protocol}//${location.hostname}:${tile.dataset.port}/`;
+      }
+    </script>
+  </body>
+</html>
