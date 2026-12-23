@@ -8,6 +8,105 @@
 let
   snappymail_webroot = "/var/lib/snappymail";
 
+  # SnappyMail falls back to data/_data_/_default_/domains/default.json
+  # (localhost:143 plaintext IMAP) for domains without a matching config file.
+  # Dovecot only exposes IMAPS on 993 (mailserver.enableImap = false), so
+  # create the lorenzjoerg.de domain config explicitly. Values mirror the
+  # working b3lo.de setup: IMAPS/993 and SMTPS/465 with certificate checks.
+  snappymailLorenzDomain = pkgs.writeText "snappymail-lorenzjoerg.de.json" ''
+    {
+        "IMAP": {
+            "host": "mail.b3lo.de",
+            "port": 993,
+            "type": 1,
+            "timeout": 300,
+            "shortLogin": false,
+            "lowerLogin": true,
+            "sasl": [
+                "SCRAM-SHA3-512",
+                "SCRAM-SHA-512",
+                "SCRAM-SHA-256",
+                "SCRAM-SHA-1",
+                "PLAIN",
+                "LOGIN"
+            ],
+            "ssl": {
+                "verify_peer": true,
+                "verify_peer_name": true,
+                "allow_self_signed": false,
+                "SNI_enabled": true,
+                "disable_compression": true,
+                "security_level": 1
+            },
+            "disabled_capabilities": [
+                "METADATA",
+                "OBJECTID",
+                "PREVIEW",
+                "STATUS=SIZE"
+            ],
+            "use_expunge_all_on_delete": false,
+            "fast_simple_search": true,
+            "force_select": false,
+            "message_all_headers": false,
+            "message_list_limit": 10000,
+            "search_filter": ""
+        },
+        "SMTP": {
+            "host": "mail.b3lo.de",
+            "port": 465,
+            "type": 1,
+            "timeout": 60,
+            "shortLogin": false,
+            "lowerLogin": true,
+            "sasl": [
+                "SCRAM-SHA3-512",
+                "SCRAM-SHA-512",
+                "SCRAM-SHA-256",
+                "SCRAM-SHA-1",
+                "PLAIN",
+                "LOGIN"
+            ],
+            "ssl": {
+                "verify_peer": true,
+                "verify_peer_name": true,
+                "allow_self_signed": false,
+                "SNI_enabled": true,
+                "disable_compression": true,
+                "security_level": 1
+            },
+            "useAuth": true,
+            "setSender": false,
+            "usePhpMail": false
+        },
+        "Sieve": {
+            "host": "",
+            "port": 4190,
+            "type": 0,
+            "timeout": 10,
+            "shortLogin": false,
+            "lowerLogin": true,
+            "sasl": [
+                "SCRAM-SHA3-512",
+                "SCRAM-SHA-512",
+                "SCRAM-SHA-256",
+                "SCRAM-SHA-1",
+                "PLAIN",
+                "LOGIN"
+            ],
+            "ssl": {
+                "verify_peer": true,
+                "verify_peer_name": true,
+                "allow_self_signed": false,
+                "SNI_enabled": true,
+                "disable_compression": true,
+                "security_level": 1
+            },
+            "enabled": false
+        },
+        "whiteList": ""
+    }
+  '';
+
   snappymailDracula = pkgs.runCommand "snappymail-dracula" { } ''
         mkdir -p $out
         cp -r ${pkgs.snappymail}/* $out/
@@ -413,6 +512,12 @@ in
     if [ -d "${snappymail_webroot}" ]; then
       ${pkgs.coreutils}/bin/chown -R snappymail:snappymail "${snappymail_webroot}"
     fi
+
+    # Domain-specific IMAP/SMTP settings for the lorenzjoerg.de mailbox.
+    domainsDir="${snappymail_webroot}/_data_/_default_/domains"
+    ${pkgs.coreutils}/bin/install -d -o snappymail -g snappymail -m 0750 "$domainsDir"
+    ${pkgs.coreutils}/bin/install -o snappymail -g snappymail -m 0640 \
+      ${snappymailLorenzDomain} "$domainsDir/lorenzjoerg.de.json"
 
     if [ ! -f "$cfg" ]; then
       printf '%s\n' '[webmail]' 'theme = "Dracula@custom"' > "$cfg"
