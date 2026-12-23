@@ -224,6 +224,8 @@
     isSystemUser = true;
     group = "grav";
   };
+  # PHP-created files stay grav:grav; let Caddy read them without write access.
+  users.users.caddy.extraGroups = [ "grav" ];
 
   users.defaultUserShell = pkgs.fish;
 
@@ -410,14 +412,18 @@
     phpEnv."PATH" = lib.makeBinPath [ pkgs.php ];
   };
 
-  # /var/www/grav is deployed outside Nix. Grav needs write access to its
-  # state; the Caddy group gets read/traverse only so static files remain
-  # servable without letting PHP run as Caddy or modify the tree as Caddy.
+  # Files and directories created by Grav must remain readable by Caddy
+  # (through the shared grav group) without being group-writable.
+  systemd.services.phpfpm-caddy.serviceConfig.UMask = lib.mkForce "0027";
+
+  # /var/www/grav is deployed outside Nix and Grav needs write access to its
+  # state. Caddy reads the tree as a supplementary member of `grav`, with no
+  # write permission on existing files.
   system.activationScripts.gravOwnership = {
     deps = [ "users" ];
     text = ''
       if [ -d /var/www/grav ]; then
-        ${pkgs.coreutils}/bin/chown -R grav:caddy /var/www/grav
+        ${pkgs.coreutils}/bin/chown -R grav:grav /var/www/grav
         ${pkgs.coreutils}/bin/chmod -R u=rwX,g=rX,o= /var/www/grav
       fi
     '';
