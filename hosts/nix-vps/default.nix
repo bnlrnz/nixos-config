@@ -216,6 +216,15 @@
     shell = pkgs.fish;
   };
 
+  # Grav PHP runs under its own identity, separate from Caddy (which holds
+  # every TLS private key). The deployment tree is outside Nix; the guarded
+  # activation below makes it readable by Grav and read-only for Caddy.
+  users.groups.grav = { };
+  users.users.grav = {
+    isSystemUser = true;
+    group = "grav";
+  };
+
   users.defaultUserShell = pkgs.fish;
 
   sops.defaultSopsFile = ../../secrets/nix-vps.yaml;
@@ -292,6 +301,10 @@
 
   services.caddy = {
     enable = true;
+    # No unauthenticated loopback admin API. NixOS rebuilds restart Caddy
+    # instead of using `caddy reload` against that API.
+    enableReload = false;
+    globalConfig = "admin off";
     virtualHosts."b3lo.de".extraConfig = ''
       header / {
       	Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -315,9 +328,52 @@
       	  Permissions-Policy "camera=(), microphone=(), geolocation=()"
       }
       encode gzip
-      file_server
       root * /var/www/grav
-      php_fastcgi unix/${config.services.phpfpm.pools.caddy.socket}
+
+      # Grav security rules from webserver-configs/Caddyfile. Caddy does not
+      # honor .htaccess, and directives outside `route` are reordered, so the
+      # deny rules and fallback rewrite must run top to bottom here.
+      @denied_dirs path_regexp (?i)^/(\.git|cache|bin|logs|backups?|tmp|webserver-configs|tests)/
+      @denied_user_config path_regexp (?i)^/user/(env/[^/]+/)?config/
+      @denied_user_accounts {
+        path_regexp (?i)^/user/(env/[^/]+/)?accounts/
+        not path_regexp (?i)^/user/(env/[^/]+/)?accounts/[^/]+/[^/]+\.(jpe?g|png|gif|webp|avif|bmp|ico)$
+      }
+      @denied_user_data {
+        path_regexp (?i)^/user/(env/[^/]+/)?data/
+        not path_regexp (?i)\.(jpe?g|png|gif|webp|avif|bmp|ico|mp4|webm|ogg|ogv|mov|mp3|wav|m4a|flac|pdf)$
+      }
+      @denied_cache_scripts path_regexp (?i)^/(images|assets)/.*\.(php|php2|php3|php4|php5|php7|php8|phar|phtml|pht|phtm|phps|pl|py|cgi|sh|bat)$
+      @denied_system path_regexp (?i)^/(system|vendor)/.*\.(txt|xml|md|html|htm|shtml|shtm|json|yaml|yml|php|php2|php3|php4|php5|phar|phtml|pl|py|cgi|twig|sh|bat)$
+      @denied_user_scripts path_regexp (?i)^/user/.*\.(txt|md|json|yaml|yml|php|php2|php3|php4|php5|phar|phtml|pl|py|cgi|twig|sh|bat)$
+      @denied_root_files path_regexp (?i)^/(LICENSE\.txt|composer\.lock|composer\.json|nginx\.conf|web\.config|htaccess\.txt)$
+      @denied_markdown_files {
+        path_regexp (?i)\.md$
+        file
+      }
+      @denied_dotfiles {
+        path_regexp (?i)(^|/)\.
+        not path_regexp ^/\.well-known(/[^./][^/]*)+$
+      }
+      @immutable path_regexp (?i)/_app/immutable/
+
+      route {
+        respond @denied_dirs 403
+        respond @denied_user_config 403
+        respond @denied_user_accounts 403
+        respond @denied_user_data 403
+        respond @denied_cache_scripts 403
+        respond @denied_system 403
+        respond @denied_user_scripts 403
+        respond @denied_root_files 403
+        respond @denied_markdown_files 403
+        respond @denied_dotfiles 403
+
+        try_files {path} {path}/ /index.php?_url={uri}&{query}
+        header @immutable Cache-Control "public, max-age=31536000, immutable"
+        php_fastcgi unix/${config.services.phpfpm.pools.caddy.socket}
+        file_server
+      }
     '';
     virtualHosts."www.lorenzjoerg.de".extraConfig = ''
       redir https://lorenzjoerg.de{uri}
@@ -335,10 +391,12 @@
   # PHP-FPM
   ###############
   services.phpfpm.pools.caddy = {
-    user = config.services.caddy.user;
-    group = config.services.caddy.group;
+    user = "grav";
+    group = "grav";
     settings = {
-      "listen.owner" = config.services.caddy.user;
+      "listen.owner" = "grav";
+      "listen.group" = config.services.caddy.group;
+      "listen.mode" = "0660";
       "pm" = "dynamic";
       "pm.max_children" = 32;
       "pm.max_requests" = 500;
@@ -350,6 +408,19 @@
       "catch_workers_output" = true;
     };
     phpEnv."PATH" = lib.makeBinPath [ pkgs.php ];
+  };
+
+  # /var/www/grav is deployed outside Nix. Grav needs write access to its
+  # state; the Caddy group gets read/traverse only so static files remain
+  # servable without letting PHP run as Caddy or modify the tree as Caddy.
+  system.activationScripts.gravOwnership = {
+    deps = [ "users" ];
+    text = ''
+      if [ -d /var/www/grav ]; then
+        ${pkgs.coreutils}/bin/chown -R grav:caddy /var/www/grav
+        ${pkgs.coreutils}/bin/chmod -R u=rwX,g=rX,o= /var/www/grav
+      fi
+    '';
   };
 
   # Copy the NixOS configuration file and link it from the resulting system

@@ -312,6 +312,9 @@ in
       fallback = false;
     };
 
+    # Cap every mailbox so public SMTP cannot fill the shared root filesystem.
+    quota.defaults.perUser = "15G";
+
     # A list of all login accounts. To create the password hashes, use
     # nix-shell -p mkpasswd --run 'mkpasswd -sm bcrypt'
     accounts = {

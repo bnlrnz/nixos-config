@@ -100,7 +100,7 @@
     extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
     shell = pkgs.fish;
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN0jGwF1wByZm58XDg8NABzwssYN8PWiSi7aw62Mm0lW bnlrnz@gmail.com" # nix-vps
+      ''from="10.10.11.200" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN0jGwF1wByZm58XDg8NABzwssYN8PWiSi7aw62Mm0lW bnlrnz@gmail.com'' # nix-vps
     ];
   };
 
