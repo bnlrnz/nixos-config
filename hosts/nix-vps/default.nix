@@ -226,6 +226,10 @@
   };
   # PHP-created files stay grav:grav; let Caddy read them without write access.
   users.users.caddy.extraGroups = [ "grav" ];
+  # Make the group explicit in the unit too. Besides guaranteeing systemd
+  # applies it, this changes the unit so Caddy restarts and drops any process
+  # started before the group membership existed.
+  systemd.services.caddy.serviceConfig.SupplementaryGroups = [ "grav" ];
 
   users.defaultUserShell = pkgs.fish;
 
