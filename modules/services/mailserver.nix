@@ -292,6 +292,10 @@ in
     owner = "dovecot2";
     mode = "0400";
   };
+  sops.secrets."mail/kontakt_hashed_password" = {
+    owner = "dovecot2";
+    mode = "0400";
+  };
 
   ###############
   # Mailserver
@@ -300,7 +304,7 @@ in
     stateVersion = 5;
     enable = true;
     fqdn = "mail.b3lo.de";
-    domains = [ "b3lo.de" ];
+    domains = [ "b3lo.de" "lorenzjoerg.de" ];
 
     listeners.manageSieve.enable = true;
 
@@ -332,6 +336,9 @@ in
       };
       "hub@b3lo.de" = {
         passwordFile = config.sops.secrets."hub_mail_password".path;
+      };
+      "kontakt@lorenzjoerg.de" = {
+        hashedPasswordFile = config.sops.secrets."mail/kontakt_hashed_password".path;
       };
     };
 
