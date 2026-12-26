@@ -195,6 +195,59 @@ in
   systemd.services.glue-stats.wantedBy = lib.mkIf parallelRun (lib.mkForce [ ]);
   systemd.services.glue-sa3.wantedBy = lib.mkIf parallelRun (lib.mkForce [ ]);
 
+  # Keep the legacy service accounts after Phase 2 removes the legacy modules:
+  # the old state directories retain their numeric ownership for rollback,
+  # mailserver's hub_mail_password secret is owned by 3gpp-hub, and old files
+  # stay readable for inspection. During Phase 1 the legacy modules define
+  # these accounts themselves.
+  users.groups = lib.mkIf (!parallelRun) {
+    "3gpp-hub" = {
+      gid = 977;
+    };
+    "spec-butler" = {
+      gid = 978;
+    };
+    sa3 = {
+      gid = 975;
+    };
+    scas = {
+      gid = 974;
+    };
+  };
+
+  users.users = lib.mkIf (!parallelRun) {
+    "3gpp-hub" = {
+      isSystemUser = true;
+      uid = 979;
+      group = "3gpp-hub";
+      home = "/var/lib/3gpp-hub";
+      description = "Legacy 3GPP Hub account (compat)";
+    };
+    "spec-butler" = {
+      isSystemUser = true;
+      uid = 980;
+      group = "spec-butler";
+      home = "/var/lib/spec-butler";
+      description = "Legacy Spec Butler account (compat)";
+    };
+    sa3 = {
+      isSystemUser = true;
+      uid = 978;
+      group = "sa3";
+      extraGroups = [ "caddy" ];
+      home = "/var/www/sa3_document_manager";
+      description = "Legacy SA3 Document Manager account (compat)";
+    };
+    scas = {
+      isSystemUser = true;
+      uid = 977;
+      group = "scas";
+      extraGroups = [ "3gpp-hub" ];
+      home = "/var/www/scas_browser";
+      description = "Legacy SCAS Browser account (compat)";
+    };
+  };
+
   # Dedicated sops secrets for Glue so the legacy services can keep their own
   # runtime files during the parallel run.
   sops.secrets."glue_hub_mail_password" = {
