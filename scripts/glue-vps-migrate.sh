@@ -27,6 +27,36 @@ BACKUP_PATHS=(
   /var/www/scas_browser
 )
 
+# Legacy Hub state may live directly in /var/lib/3gpp-hub or in a nested
+# state/ directory (older layouts). Locate the real SCAS database rather than
+# guessing from an existing empty directory.
+detect_scas_hub_state() {
+  local db
+  db=$(find /var/lib/3gpp-hub -maxdepth 3 -type f -name scas.db -print -quit 2>/dev/null || true)
+  if [[ -n "$db" ]]; then
+    dirname "$(dirname "$db")"
+    return
+  fi
+  if [[ -d /var/lib/3gpp-hub/scas ]]; then
+    echo /var/lib/3gpp-hub
+  elif [[ -d /var/lib/3gpp-hub/state/scas ]]; then
+    echo /var/lib/3gpp-hub/state
+  else
+    echo /var/lib/3gpp-hub
+  fi
+}
+
+detect_hub_state() {
+  local candidate
+  for candidate in /var/lib/3gpp-hub /var/lib/3gpp-hub/state; do
+    if [[ -f "$candidate/feed.sqlite" || -f "$candidate/daily.json" ]]; then
+      echo "$candidate"
+      return
+    fi
+  done
+  echo /var/lib/3gpp-hub
+}
+
 migrate_args() {
   local role=$1
   case "$role" in
@@ -34,7 +64,22 @@ migrate_args() {
       printf '%s\n' migrate specs -c /etc/glue/specs.toml --source /var/lib/spec-butler
       ;;
     scas)
-      printf '%s\n' migrate scas -c /etc/glue/scas.toml --source /var/lib/3gpp-hub
+      local state db
+      state=$(detect_scas_hub_state)
+      db="$state/scas/scas.db"
+      printf '%s\n' migrate scas -c /etc/glue/scas.toml --database "$db"
+      if [[ -f "$state/scas/update.log" ]]; then
+        printf '%s\n' --update-log "$state/scas/update.log"
+      fi
+      if [[ -d "$state/scas" ]]; then
+        printf '%s\n' --archive-dir "$state/scas"
+      fi
+      if [[ -d "$state/ais" ]]; then
+        printf '%s\n' --ais-dir "$state/ais"
+      fi
+      if [[ -d "$state/reports" ]]; then
+        printf '%s\n' --reports-dir "$state/reports"
+      fi
       ;;
     stats)
       printf '%s\n' migrate stats -c /etc/glue/stats.toml --source /var/lib/3gpp-stats
@@ -43,7 +88,9 @@ migrate_args() {
       printf '%s\n' migrate sa3 -c /etc/glue/sa3.toml --source /var/www/sa3_document_manager
       ;;
     hub)
-      printf '%s\n' migrate hub -c /etc/glue/hub.toml --source /var/lib/3gpp-hub
+      local hub_state
+      hub_state=$(detect_hub_state)
+      printf '%s\n' migrate hub -c /etc/glue/hub.toml --source "$hub_state"
       ;;
     *)
       echo "unknown role $role" >&2

@@ -84,12 +84,17 @@ Run these on `nix-vps` as user `ben` / with `sudo` where shown.
    sudo ls -l /var/lib/glue/migration-reports/dry-run-*/
    ```
 
+   The script auto-detects whether legacy Hub state is directly under
+   `/var/lib/3gpp-hub` or nested under `/var/lib/3gpp-hub/state` by locating
+   the real `scas.db` (and passes explicit `--database`/`--update-log`/
+   archive/AIS/reports paths to `glue migrate scas`).
+
    Expected from the current nix-vps state:
    - Specs: archive PDFs from `/var/lib/spec-butler/static` and catalog entries
      from `data/spec_titles.json` (catalog count was 3814 locally; production
      archive may have many PDFs).
-   - SCAS: `scas.db` counts match legacy `/var/lib/3gpp-hub/scas/scas.db`;
-     `update.log`, ZIPs, `ais/`, `reports/` present if legacy state has them.
+   - SCAS: `scas.db` counts match the located legacy `scas.db`; `update.log`,
+     ZIPs, `ais/`, `reports/` present if legacy state has them.
    - Stats: meetings/persons/orgs/attendance counts match
      `/var/lib/3gpp-stats/db/3gpp.sqlite`, snapshots/workbooks/artifacts
      planned.
