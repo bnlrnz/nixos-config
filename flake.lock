@@ -57,6 +57,26 @@
         "type": "github"
       }
     },
+    "glue": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798278082,
+        "narHash": "sha256-V+E2TLJYtl9FmqKcbi7xZCH3ZEJ8PdSwswnuo80ECWM=",
+        "owner": "bnlrnz",
+        "repo": "3gpp_glue",
+        "rev": "4add3e4a1880bde7f9843e522574182942876ad5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bnlrnz",
+        "repo": "3gpp_glue",
+        "type": "github"
+      }
+    },
     "hub": {
       "inputs": {
         "nixpkgs": [
@@ -155,6 +175,7 @@
     },
     "root": {
       "inputs": {
+        "glue": "glue",
         "hub": "hub",
         "nixos-hardware": "nixos-hardware",
         "nixos-mailserver": "nixos-mailserver",

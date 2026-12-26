@@ -41,6 +41,11 @@
     # host (see modules/services/3gpp_hub.nix, gpp-stats-fetch).
     stats.url = "github:bnlrnz/3gpp_stats";
     stats.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Replacement multi-role service stack (Phase 8 cutover, staged first as
+    # parallel-run services with separate state/runtime dirs).
+    glue.url = "github:bnlrnz/3gpp_glue";
+    glue.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

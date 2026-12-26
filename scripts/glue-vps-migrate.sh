@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Back up legacy nix-vps state and migrate it into Glue's /var/lib/glue state.
+# Run as root on nix-vps after switching to the parallel-run Glue config:
+#   sudo /home/ben/nixos-config/scripts/glue-vps-migrate.sh backup
+#   sudo /home/ben/nixos-config/scripts/glue-vps-migrate.sh dry-run
+#   sudo /home/ben/nixos-config/scripts/glue-vps-migrate.sh apply
+# Review the dry-run reports before running apply.
+set -euo pipefail
+
+if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
+  echo "error: run as root (sudo)" >&2
+  exit 1
+fi
+
+command -v glue >/dev/null || { echo "error: glue CLI not found on PATH; switch to the updated nixos-config first" >&2; exit 1; }
+
+CMD=${1:-}
+REPORT_ROOT=/var/lib/glue/migration-reports
+mkdir -p -m 0700 "$REPORT_ROOT"
+
+# Legacy state sources on nix-vps (read-only for migration).
+BACKUP_PATHS=(
+  /var/lib/spec-butler
+  /var/lib/3gpp-hub
+  /var/lib/3gpp-stats
+  /var/www/sa3_document_manager
+  /var/www/scas_browser
+)
+
+migrate_args() {
+  local role=$1
+  case "$role" in
+    specs)
+      printf '%s\n' migrate specs -c /etc/glue/specs.toml --source /var/lib/spec-butler
+      ;;
+    scas)
+      printf '%s\n' migrate scas -c /etc/glue/scas.toml --source /var/lib/3gpp-hub
+      ;;
+    stats)
+      printf '%s\n' migrate stats -c /etc/glue/stats.toml --source /var/lib/3gpp-stats
+      ;;
+    sa3)
+      printf '%s\n' migrate sa3 -c /etc/glue/sa3.toml --source /var/www/sa3_document_manager
+      ;;
+    hub)
+      printf '%s\n' migrate hub -c /etc/glue/hub.toml --source /var/lib/3gpp-hub
+      ;;
+    *)
+      echo "unknown role $role" >&2
+      exit 1
+      ;;
+  esac
+}
+
+run_role() {
+  local mode=$1 role=$2 outdir=$3
+  local -a args=()
+  mapfile -t args < <(migrate_args "$role")
+  if [[ $mode == dry-run ]]; then
+    args+=(--dry-run)
+  fi
+  args+=(--json)
+  local report="$outdir/$role.json"
+  echo "==> glue ${args[*]}"
+  glue "${args[@]}" | tee "$report"
+  chmod 0600 "$report"
+}
+
+case "$CMD" in
+  backup)
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    dest="/tmp/glue-vps-backup-$stamp"
+    mkdir -p -m 0700 "$dest"
+    for src in "${BACKUP_PATHS[@]}"; do
+      [[ -e "$src" ]] || { echo "skip missing $src"; continue; }
+      mkdir -p -m 0700 "$dest$(dirname "$src")"
+      echo "==> rsync $src -> $dest$src"
+      rsync -a --delete "$src/" "$dest$src/"
+    done
+    printf '%s\n' "$dest" > "$REPORT_ROOT/backup-path.txt"
+    chmod 0600 "$REPORT_ROOT/backup-path.txt"
+    echo "backup complete: $dest"
+    df -h "$dest"
+    ;;
+  dry-run)
+    [[ -s "$REPORT_ROOT/backup-path.txt" ]] || { echo "error: run 'backup' first" >&2; exit 1; }
+    outdir="$REPORT_ROOT/dry-run-$(date -u +%Y%m%dT%H%M%SZ)"
+    mkdir -p -m 0700 "$outdir"
+    for role in specs scas stats sa3 hub; do
+      run_role dry-run "$role" "$outdir"
+    done
+    printf '%s\n' "$outdir" > "$REPORT_ROOT/last-dry-run.txt"
+    echo "dry-run reports: $outdir (review before apply; no target state was written)"
+    ;;
+  apply)
+    [[ -s "$REPORT_ROOT/backup-path.txt" ]] || { echo "error: run 'backup' first" >&2; exit 1; }
+    [[ -s "$REPORT_ROOT/last-dry-run.txt" ]] || { echo "error: run 'dry-run' and review it first" >&2; exit 1; }
+    outdir="$REPORT_ROOT/apply-$(date -u +%Y%m%dT%H%M%SZ)"
+    mkdir -p -m 0700 "$outdir"
+    for role in specs scas stats sa3 hub; do
+      run_role apply "$role" "$outdir"
+    done
+    printf '%s\n' "$outdir" > "$REPORT_ROOT/last-apply.txt"
+    echo "apply reports: $outdir"
+    ;;
+  *)
+    echo "usage: $0 {backup|dry-run|apply}" >&2
+    exit 2
+    ;;
+esac

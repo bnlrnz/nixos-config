@@ -41,6 +41,9 @@ make gc        # delete old generations and garbage-collect the Nix store
 `make gc` is destructive: it removes old system generations, so older rollback
 targets are no longer available.
 
+The staged Glue migration and cutover procedure for `nix-vps` is in
+[GLUE_MIGRATION.md](GLUE_MIGRATION.md).
+
 Rollback:
 
 ```bash
