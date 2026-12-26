@@ -107,7 +107,9 @@ Run these on `nix-vps` as user `ben` / with `sudo` where shown.
    ```
 
    Check all roles reported `Copied`/`ok` and reports are under
-   `/var/lib/glue/migration-reports/apply-*/`.
+   `/var/lib/glue/migration-reports/apply-*/`. Because `sudo` runs the
+   migration as root, the script hands each `/var/lib/glue/<role>` tree back to
+   `glue-<role>:glue-<role>` and keeps the operator tokens at `0400`.
 
 5. Start the migrated Glue roles explicitly and run smoke checks:
 

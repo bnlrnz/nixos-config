@@ -77,6 +77,9 @@ case "$CMD" in
       echo "==> rsync $src -> $dest$src"
       rsync -a --delete "$src/" "$dest$src/"
     done
+    if [[ -d /home/ben/nixos-config/.git ]]; then
+      git -C /home/ben/nixos-config rev-parse HEAD > "$dest/NIXOS_CONFIG_COMMIT" 2>/dev/null || true
+    fi
     printf '%s\n' "$dest" > "$REPORT_ROOT/backup-path.txt"
     chmod 0600 "$REPORT_ROOT/backup-path.txt"
     echo "backup complete: $dest"
@@ -84,6 +87,7 @@ case "$CMD" in
     ;;
   dry-run)
     [[ -s "$REPORT_ROOT/backup-path.txt" ]] || { echo "error: run 'backup' first" >&2; exit 1; }
+    [[ -d "$(cat "$REPORT_ROOT/backup-path.txt")" ]] || { echo "error: backup directory is missing; rerun 'backup'" >&2; exit 1; }
     outdir="$REPORT_ROOT/dry-run-$(date -u +%Y%m%dT%H%M%SZ)"
     mkdir -p -m 0700 "$outdir"
     for role in specs scas stats sa3 hub; do
@@ -94,11 +98,25 @@ case "$CMD" in
     ;;
   apply)
     [[ -s "$REPORT_ROOT/backup-path.txt" ]] || { echo "error: run 'backup' first" >&2; exit 1; }
+    [[ -d "$(cat "$REPORT_ROOT/backup-path.txt")" ]] || { echo "error: backup directory is missing; rerun 'backup'" >&2; exit 1; }
     [[ -s "$REPORT_ROOT/last-dry-run.txt" ]] || { echo "error: run 'dry-run' and review it first" >&2; exit 1; }
+    for unit in glue-hub glue-specs glue-scas glue-stats glue-sa3; do
+      if systemctl is-active --quiet "$unit"; then
+        echo "error: $unit is active; stop Glue roles before applying migrations" >&2
+        exit 1
+      fi
+    done
     outdir="$REPORT_ROOT/apply-$(date -u +%Y%m%dT%H%M%SZ)"
     mkdir -p -m 0700 "$outdir"
     for role in specs scas stats sa3 hub; do
       run_role apply "$role" "$outdir"
+      # Root runs the migration (legacy dirs are readable only by their
+      # service users), so hand target state back to the Glue role user.
+      chown -R "glue-$role:glue-$role" "/var/lib/glue/$role"
+      find "/var/lib/glue/$role" -mindepth 1 ! -name operator-token -exec chmod u+rwX {} +
+    done
+    for role in hub specs scas sa3; do
+      chmod 0400 "/var/lib/glue/$role/operator-token"
     done
     printf '%s\n' "$outdir" > "$REPORT_ROOT/last-apply.txt"
     echo "apply reports: $outdir"
