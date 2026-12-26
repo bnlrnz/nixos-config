@@ -187,6 +187,22 @@ in
     '';
   };
 
+  # LibreOffice is needed for legacy `.doc` -> `.docx` / PDF conversion:
+  # SCAS ZIP ingest and Specs fetch discover `soffice` from PATH. Keep the
+  # conversion memory bounded like the old Hub module did.
+  systemd.services.glue-scas.path = [ pkgs.libreoffice ];
+  systemd.services.glue-specs.path = [ pkgs.libreoffice ];
+  systemd.services.glue-scas.serviceConfig = {
+    MemoryHigh = "2G";
+    MemoryMax = "3G";
+    MemorySwapMax = "1G";
+  };
+  systemd.services.glue-specs.serviceConfig = {
+    MemoryHigh = "2G";
+    MemoryMax = "3G";
+    MemorySwapMax = "1G";
+  };
+
   # Parallel-run guard: install the units/configs without starting them. After
   # migration, start them explicitly with systemctl or flip parallelRun=false.
   systemd.services.glue-hub.wantedBy = lib.mkIf parallelRun (lib.mkForce [ ]);
