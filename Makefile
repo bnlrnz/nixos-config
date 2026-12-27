@@ -1,10 +1,17 @@
 HOST ?= $(shell hostname)
+REMOTE_HOST ?= ben@nix-vps
 NIXOS_REBUILD_OPTS ?=
 
-.PHONY: switch switch-upgrade build test check fmt update update-private clean gc
+.PHONY: switch switch-remote switch-upgrade build test check fmt update update-private clean gc
 
 switch:
 	sudo nixos-rebuild switch --flake .#$(HOST) $(NIXOS_REBUILD_OPTS) -L
+
+switch-remote:
+	sudo nixos-rebuild switch --flake .#$(HOST) \
+	  --target-host $(REMOTE_HOST) \
+	  --build-host localhost \
+	  --use-remote-sudo $(NIXOS_REBUILD_OPTS) -L
 
 switch-upgrade:
 	nix flake update
