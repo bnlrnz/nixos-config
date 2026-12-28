@@ -8,10 +8,9 @@ switch:
 	sudo nixos-rebuild switch --flake .#$(HOST) $(NIXOS_REBUILD_OPTS) -L
 
 switch-remote:
-	sudo nixos-rebuild switch --flake .#$(HOST) \
+	nixos-rebuild switch --flake .#$(HOST) \
 	  --target-host $(REMOTE_HOST) \
-	  --build-host localhost \
-	  --use-remote-sudo $(NIXOS_REBUILD_OPTS) -L
+	  --elevate=sudo $(NIXOS_REBUILD_OPTS) -L
 
 switch-upgrade:
 	nix flake update
