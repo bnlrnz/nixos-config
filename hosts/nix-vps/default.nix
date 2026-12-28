@@ -29,6 +29,10 @@
     "flakes"
   ];
 
+  # Allow ben to push locally built (unsigned) store paths to this host
+  # during remote switches from the dev machine.
+  nix.settings.trusted-users = [ "ben" ];
+
   # linux kernel package
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
