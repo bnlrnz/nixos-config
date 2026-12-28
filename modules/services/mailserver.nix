@@ -355,6 +355,19 @@ in
 {
   imports = [ inputs.nixos-mailserver.nixosModules.default ];
 
+  # nixpkgs 26.11 updated postfix-tlspol to 1.17.1 (go.mod requires Go
+  # >= 1.27.5) before its Go bump landed; build only this package with
+  # unstable's Go 1.27.5 so other Go packages keep their cached builds.
+  nixpkgs.overlays = [
+    (final: prev: {
+      postfix-tlspol = prev.postfix-tlspol.override {
+        buildGo127Module = prev.callPackage "${prev.path}/pkgs/build-support/go/module.nix" {
+          go = final.unstable.go_1_27;
+        };
+      };
+    })
+  ];
+
   services.caddy.virtualHosts."mail.b3lo.de".extraConfig = ''
     # SnappyMail sets its own CSP/Referrer-Policy; only add what's missing.
     header / {
