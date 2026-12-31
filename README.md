@@ -41,7 +41,7 @@ make gc        # delete old generations and garbage-collect the Nix store
 `make gc` is destructive: it removes old system generations, so older rollback
 targets are no longer available.
 
-The staged Glue migration and cutover procedure for `nix-vps` is in
+The `nix-vps` Glue cutover history and rollback procedure are in
 [GLUE_MIGRATION.md](GLUE_MIGRATION.md).
 
 Rollback:
@@ -227,6 +227,8 @@ restic restore <snapshot-id> --target /var/restore-mail
 - `nixos-mailserver`
 - `nixos-hardware` (Pi 4)
 - `staple-scheduler` (app source, pinned to a GitHub branch)
+- `glue` (multi-role 3GPP Glue service stack)
+- `spec-downloader` (legacy downloader script used by Glue Specs fetch/sync)
 
 `staple-scheduler` is fetched from GitHub over HTTPS, so a normal rebuild can
 fetch it without extra credentials.

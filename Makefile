@@ -31,7 +31,7 @@ fmt:
 update:
 	nix flake update --commit-lock-file
 
-# Update only the github:bnlrnz/* inputs (e.g. staple-scheduler, hub, stats),
+# Update only the github:bnlrnz/* inputs (e.g. staple-scheduler, glue),
 # leaving nixpkgs/nixpkgs-unstable and other public inputs untouched.
 # Inputs are extracted from flake.nix so new private inputs are picked up
 # automatically.

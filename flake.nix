@@ -17,33 +17,11 @@
     staple-scheduler.url = "github:bnlrnz/staple-scheduler";
     staple-scheduler.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Plain source tree (no flake.nix) for the SCAS Browser Flask app.
-    # Bump with `nix flake update scas_browser` to deploy the latest main.
-    scas_browser.url = "github:bnlrnz/scas_browser/main";
-    scas_browser.flake = false;
-
-    spec-butler.url = "github:bnlrnz/3gpp_spec_butler";
-    spec-butler.inputs.nixpkgs.follows = "nixpkgs";
-
+    # Legacy downloader script used by the Glue Specs fetch/sync role.
     spec-downloader.url = "github:bnlrnz/3GPP_Spec_Downloader";
     spec-downloader.flake = false;
 
-    scas-doc-processor.url = "github:bnlrnz/scas_doc_processor";
-    scas-doc-processor.inputs.nixpkgs.follows = "nixpkgs";
-
-    sa3-document-manager.url = "github:bnlrnz/sa3_document_manager";
-    sa3-document-manager.inputs.nixpkgs.follows = "nixpkgs";
-
-    hub.url = "github:bnlrnz/3gpp_hub";
-    hub.inputs.nixpkgs.follows = "nixpkgs";
-
-    # Public code only; the login-gated portal cache is fetched on the
-    # host (see modules/services/3gpp_hub.nix, gpp-stats-fetch).
-    stats.url = "github:bnlrnz/3gpp_stats";
-    stats.inputs.nixpkgs.follows = "nixpkgs";
-
-    # Replacement multi-role service stack (Phase 8 cutover, staged first as
-    # parallel-run services with separate state/runtime dirs).
+    # Replacement multi-role service stack for Hub, Specs, SCAS, Stats and SA3.
     glue.url = "github:bnlrnz/3gpp_glue";
     glue.inputs.nixpkgs.follows = "nixpkgs";
   };
