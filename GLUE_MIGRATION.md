@@ -1,8 +1,12 @@
 # Glue migration / cutover on `nix-vps`
 
-Status: **Phase 1 prepared (parallel-run) on 2026-12-26.** The old services
-are still running and untouched; nothing has been stopped or cut over yet.
-The remaining privileged steps are listed below for the operator on `nix-vps`.
+Status: **cutover executed on `nix-vps`** (commit `8e7e51e`, then
+`parallelRun = false`). The legacy Python service modules
+(`spec_butler.nix`, `3gpp_hub.nix`, `sa3_document_manager.nix`) and their
+flake inputs (`spec-butler`, `scas_browser`, `scas-doc-processor`,
+`sa3-document-manager`, `hub`, `stats`) were removed on 2026-12-31. The legacy
+state directories and the backup remain in place for rollback/inspection. The
+procedure below is retained as the historical runbook and rollback reference.
 
 Rollback baseline for the old setup:
 
@@ -33,7 +37,10 @@ Rollback baseline for the old setup:
 - Added `glue` to `environment.systemPackages` on `nix-vps`.
 
 Legacy modules `spec_butler.nix`, `3gpp_hub.nix` and
-`sa3_document_manager.nix` remain imported and running in Phase 1.
+`sa3_document_manager.nix` were imported during Phase 1 and have since been
+removed at cutover (their flake inputs are gone too; only the
+`spec-downloader` input remains because the Glue Specs role uses it via
+`SPEC_DOWNLOADER`).
 
 No legacy Mirko service or data exists on `nix-vps`; `meetingsSupervisor` is
 therefore not enabled or migrated here.
