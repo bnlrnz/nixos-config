@@ -42,8 +42,11 @@ removed at cutover (their flake inputs are gone too; only the
 `spec-downloader` input remains because the Glue Specs role uses it via
 `SPEC_DOWNLOADER`).
 
-No legacy Mirko service or data exists on `nix-vps`; `meetingsSupervisor` is
-therefore not enabled or migrated here.
+No legacy Mirko service or data existed on `nix-vps`, so nothing was migrated
+for Mirko. A fresh `meetingsSupervisor` role is enabled for new sessions
+(internal peer auto-wired into the Hub; public gateway at `mirko.b3lo.de`
+once DNS points there); `glue migrate meetings` is available if a portable
+Mirko folder needs to be imported later.
 
 ## Phase 1 — deploy parallel-run configs, back up, migrate, smoke test
 

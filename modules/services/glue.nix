@@ -19,6 +19,7 @@ let
     "specs"
     "scas"
     "sa3"
+    "meetings-supervisor"
   ];
 in
 {
@@ -37,6 +38,7 @@ in
       auth.operatorTokenFile = roleToken "hub";
       publicListener = "127.0.0.1:18091";
       scasPublicUrl = "https://scas.b3lo.de";
+      mirkoPublicUrl = "https://mirko.b3lo.de";
 
       peers = {
         specs = "/run/glue/specs/internal.sock";
@@ -155,6 +157,12 @@ in
       enable = true;
       auth.operatorTokenFile = roleToken "sa3";
       publicListener = "127.0.0.1:18094";
+    };
+
+    meetingsSupervisor = {
+      enable = true;
+      auth.operatorTokenFile = roleToken "meetings-supervisor";
+      publicListener = "127.0.0.1:18095";
     };
   };
 
@@ -345,6 +353,18 @@ in
           X-Frame-Options "DENY"
       }
       reverse_proxy http://127.0.0.1:18093
+    '';
+
+    "mirko.b3lo.de".extraConfig = ''
+      header / {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+          X-XSS-Protection "1; mode=block"
+          Referrer-Policy "strict-origin-when-cross-origin"
+          Permissions-Policy "camera=(), microphone=(), geolocation=()"
+          X-Content-Type-Options "nosniff"
+          X-Frame-Options "DENY"
+      }
+      reverse_proxy http://127.0.0.1:18095
     '';
   };
 }
