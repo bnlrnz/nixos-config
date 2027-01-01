@@ -10,7 +10,7 @@ switch:
 switch-remote:
 	nixos-rebuild switch --flake .#$(HOST) \
 	  --target-host $(REMOTE_HOST) \
-	  --elevate=sudo $(NIXOS_REBUILD_OPTS) -L
+	  --elevate=sudo --ask-elevate-password $(NIXOS_REBUILD_OPTS) -L
 
 switch-upgrade:
 	nix flake update
