@@ -312,7 +312,10 @@
     # No unauthenticated loopback admin API. NixOS rebuilds restart Caddy
     # instead of using `caddy reload` against that API.
     enableReload = false;
-    globalConfig = "admin off";
+    globalConfig = ''
+      admin off
+      key_type p384
+    '';
     virtualHosts."b3lo.de".extraConfig = ''
       header / {
       	Strict-Transport-Security "max-age=31536000; includeSubDomains"
