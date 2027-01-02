@@ -21,6 +21,62 @@ let
     "sa3"
     "meetings-supervisor"
   ];
+
+  # Mirror the 3gpp@b3lo.de Dovecot INBOX into a Glue-readable mbox and
+  # trigger the supervisor mail scan immediately. Used both by the IDLE
+  # watcher's onNewMail hook and by the periodic fallback timer.
+  glue3gppMailSync = pkgs.writeShellScript "glue-3gpp-mail-sync" ''
+    exec 2>&1
+    set -euo pipefail
+
+    exec 9>/run/lock/glue-3gpp-mail-sync.lock
+    ${pkgs.util-linux}/bin/flock -x 9
+    umask 0027
+
+    dst=/var/lib/glue/mail-sources/3gpp
+    ${pkgs.coreutils}/bin/install -d -m 2750 -o virtualMail -g glue-meetings-supervisor "$dst"
+    ${pkgs.coreutils}/bin/chown -R virtualMail:glue-meetings-supervisor "$dst"
+    ${pkgs.dovecot}/bin/doveadm backup -u 3gpp@b3lo.de -m INBOX "mbox:$dst"
+    ${pkgs.coreutils}/bin/chgrp -R glue-meetings-supervisor "$dst"
+    ${pkgs.coreutils}/bin/chmod -R g+rX,o= "$dst"
+
+    if ! ${pkgs.curl}/bin/curl --fail --silent --show-error \
+      --unix-socket ${lib.escapeShellArg config.services.glue.meetingsSupervisor.internalListener} \
+      -X POST -H 'Content-Type: application/json' -d '{}' \
+      http://localhost/internal/v1/meetings/mail/scan; then
+      echo "warning: immediate Glue mail scan trigger failed; fallback timer will retry" >&2
+    fi
+  '';
+
+  glue3gppImapNotifyConfig = (pkgs.formats.json { }).generate "glue-3gpp-imapnotify.json" {
+    networkCheckInterval = 30;
+    connectivityHosts = [ "127.0.0.1:993" ];
+    configurations = [
+      {
+        host = "mail.b3lo.de";
+        port = 993;
+        tls = true;
+        tlsOptions = {
+          rejectUnauthorized = true;
+          starttls = false;
+        };
+        username = "3gpp@b3lo.de";
+        alias = "3gpp-sa3";
+        # Read the password from the sops-nix runtime secret rather than
+        # embedding it in the Nix store.
+        passwordCMD = "${pkgs.coreutils}/bin/cat ${
+          lib.escapeShellArg config.sops.secrets."mail/3gpp_password".path
+        }";
+        idleLogoutTimeout = 25;
+        boxes = [
+          {
+            mailbox = "INBOX";
+            onNewMail = "${glue3gppMailSync}";
+          }
+        ];
+      }
+    ];
+  };
 in
 {
   imports = [ inputs.glue.nixosModules.default ];
@@ -184,6 +240,59 @@ in
         ${pkgs.coreutils}/bin/chmod 0400 "$token"
       done
     '';
+  };
+
+  # Local mailbox bridge for Mirko: goimapnotify watches the 3gpp@b3lo.de
+  # INBOX with IMAP IDLE and runs the same doveadm backup + immediate Glue
+  # mail scan as the periodic fallback timer. Glue itself has no IMAP client.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/glue/mail-sources 0750 virtualMail glue-meetings-supervisor -"
+  ];
+
+  systemd.services.glue-3gpp-mail-sync = {
+    description = "Mirror 3gpp@b3lo.de INBOX to Glue/Mirko mbox and trigger mail scan";
+    after = [
+      "dovecot.service"
+      "glue-meetings-supervisor.service"
+    ];
+    wants = [
+      "dovecot.service"
+      "glue-meetings-supervisor.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = glue3gppMailSync;
+    };
+  };
+
+  systemd.timers.glue-3gpp-mail-sync = {
+    description = "Periodic fallback sync of 3gpp@b3lo.de INBOX to Glue/Mirko";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "*:0/15";
+      Persistent = true;
+      RandomizedDelaySec = "30s";
+    };
+  };
+
+  systemd.services.glue-3gpp-mail-watch = {
+    description = "Watch 3gpp@b3lo.de IMAP INBOX via IDLE and sync new mail to Glue/Mirko";
+    wantedBy = [ "multi-user.target" ];
+    after = [
+      "network-online.target"
+      "dovecot.service"
+      "glue-meetings-supervisor.service"
+    ];
+    wants = [
+      "network-online.target"
+      "dovecot.service"
+      "glue-meetings-supervisor.service"
+    ];
+    serviceConfig = {
+      ExecStart = "${pkgs.goimapnotify}/bin/goimapnotify -conf ${glue3gppImapNotifyConfig} -log-level info";
+      Restart = "always";
+      RestartSec = 10;
+    };
   };
 
   # LibreOffice is needed for legacy `.doc` -> `.docx` / PDF conversion:
