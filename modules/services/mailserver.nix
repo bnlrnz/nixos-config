@@ -396,6 +396,11 @@ in
   # bcrypt hashes for the human accounts, migrated from the hand-placed
   # /etc/ben_mailpw + /etc/lisanne_mailpw files. Dovecot reads them at
   # login time, hence owner dovecot2.
+  # Plaintext password for the 3gpp@ service mailbox. Dovecot hashes it into
+  # its passwd file at activation; the same secret can later be consumed by
+  # Glue/Mirko for mailbox access.
+  sops.secrets."mail/3gpp_password" = { };
+
   sops.secrets."mail/ben_hashed_password" = {
     owner = "dovecot2";
     mode = "0400";
@@ -434,6 +439,9 @@ in
     # A list of all login accounts. To create the password hashes, use
     # nix-shell -p mkpasswd --run 'mkpasswd -sm bcrypt'
     accounts = {
+      "3gpp@b3lo.de" = {
+        passwordFile = config.sops.secrets."mail/3gpp_password".path;
+      };
       "ben@b3lo.de" = {
         hashedPasswordFile = config.sops.secrets."mail/ben_hashed_password".path;
         aliases = [
